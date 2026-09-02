@@ -22,11 +22,11 @@
  */
 
 /*
- * RSCDEFS.H -- symbolic indices into the compiled-in GEM resource.
+ * RSTEST.H -- symbolic indices into the compiled-in GEM resource.
  *
- * This follows rstest.h, the RSC editor's index export for RSTEST.RSC (kept
- * alongside the resource in ../../RSC).  The data those indices address lives
- * in RSTEST.HRD, which AESINIT.C includes.
+ * This IS the RSC editor's index export for RSTEST.RSC -- the same file kept
+ * beside the resource in ../../RSC -- with the corrections below.  The data
+ * these indices address lives in RSTEST.RSH, which AESINIT.C includes.
  *
  * Tree numbers index rscoa[] (and rs_trin[]); object numbers are TREE-RELATIVE
  * -- what you subscript a tree pointer with: rscoa[8][10], rsctev[101],
@@ -40,8 +40,8 @@
  * resource -- are marked below.
  */
 
-#ifndef RSCDEFS_H
-#define RSCDEFS_H
+#ifndef RSTEST_H
+#define RSTEST_H
 
 #ifdef RSC_NAME
 #undef RSC_NAME

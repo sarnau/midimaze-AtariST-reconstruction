@@ -19,7 +19,7 @@
  */
 #include "OSBIND.H"
 #include "VDIBIND.H"
-#include "RSCDEFS.H"
+#include "RSTEST.H"
 /*
  * The 1985 VDIBIND.H predates the virtual-workstation and raster-op bindings,
  * so it declares v_clrwk() but not these three.  They are in the VDIBIND

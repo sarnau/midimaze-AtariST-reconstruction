@@ -20,12 +20,12 @@
 
 #include "OSBIND.H"
 #include "VDIBIND.H"
-#include "RSCDEFS.H"
+#include "RSTEST.H"
 extern	int	vro_cpyfm();		/* missing from the 1985 VDIBIND.H */
 #include "TOSDEFS.H"
 #include "M1.H"
 
-#include "RSTEST.HRD"		/* the compiled-in GEM resource */
+#include "RSTEST.RSH"		/* the compiled-in GEM resource */
 
 int	mazldfl = 0;		/* maze_loaded_flag, data 0x1e48c */
 

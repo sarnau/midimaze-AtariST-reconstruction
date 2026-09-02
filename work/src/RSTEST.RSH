@@ -1,8 +1,8 @@
 /*
- * RSTEST.HRD -- the compiled-in GEM resource, as the RSC editor exports it.
+ * RSTEST.RSH -- the compiled-in GEM resource, as the RSC editor exports it.
  *
  * 219 objects, 14 trees, 1 TEDINFO, 92 strings.  This is byte-for-byte the
- * resource in the shipped binary; RSCDEFS.H names its trees and objects, and
+ * resource in the shipped binary; RSTEST.H names its trees and objects, and
  * ../../RSC/rstest.rsc is the same resource in .RSC form.
  *
  * INCLUDED, not compiled on its own: these arrays must land in AESINIT.C's
