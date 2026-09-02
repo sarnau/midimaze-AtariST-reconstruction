@@ -1,0 +1,236 @@
+BSS.NOTES - how the .bss layout was made byte-exact (2026-09-02)
+================================================================
+
+RESULT
+    hd/MM.PRG is now BYTE-IDENTICAL to MIDIMAZE_ORIG.PRG.
+        cmp hd/MM.PRG MIDIMAZE_ORIG.PRG    -> no differences
+        sha256 77d321b2a3cf6161cea6c5bcebf58776e46dece1577de5d302fe1a803ce6fd19
+        ./bsscheck.py   text/data/bss all exact, 5036/5036 relocation values
+                        match, 0 differing bytes in the whole file
+        ./verify_all.sh 13 modules, 0 diffs, 114730 bytes of text
+        ./linkcheck.py  clean
+        ./bsspredict.py --target   120 commons, 0 wrong (offline, no link)
+
+
+1. LINK68's ALLOCATION RULE (reverse-engineered from hd/LINK68.PRG)
+------------------------------------------------------------------
+Everything here was read out of the linker itself, not guessed.  Text
+addresses below are offsets into LINK68.PRG's text segment.
+
+  * Symbol table entry (MTE) = 20 bytes:
+        +0  name (8 bytes, NUL padded)     +8  flags (word)
+        +10 value (long)                   +14 overlay (word)
+        +16 link  (long)
+    Entries are appended to a flat array between BMTE (0x61da) and
+    LMTE (0x65e6); the dump routine at 0x2766 walks exactly that.
+
+  * TWO 32-bucket CHAINED HASH TABLES, 8 bytes per bucket
+    ([0] = tail pointer, [4] = head pointer):
+        table 1 at 0x61e2 .. 0x62e2   undefined / common symbols
+        table 2 at 0x63e2 .. 0x64e2   defined symbols
+    (0x62e2 and 0x64e2 hold the save copies used by the overlay code at
+    0x10e4 / 0x1134, which memcpy 64 longs each - that is what pins the
+    bucket count at 32.)
+
+  * THE HASH, at 0x0fea:
+
+        h = 0
+        for (i = 0; i < 8; i++) h += (signed char) name[i];   /* word add */
+        h &= 62;                    /* andw #62 */
+        bucket_address = table + h * 4;     /* aslw #2 at 0x0eea */
+
+    so, since every name byte is ASCII or NUL,
+
+        bucket = ((sum of the 8 name bytes) & 62) >> 1        0 .. 31
+
+    Note bit 0 of the sum is thrown away: two names whose byte sums
+    differ by 1 land in the same bucket.
+
+  * Insert (0x0f62) appends at the TAIL, so a chain is in INSERTION
+    order - the order in which objects, and symbols within an object,
+    are read.
+
+  * COMMON ALLOCATION, allocbss at 0x138e:
+        bssptr = root_overlay.bss_end - root_overlay.bss_base
+        for (b = 0; b < 32; b++)
+            for (e = bucket[b].head; ; e = e->link) {
+                if (e->value != 0) alloc(e);      /* 0x140c */
+                if (e == bucket[b].tail) break;
+            }
+    alloc() takes the MAX value (size) over every entry with that name,
+    zeroes them all, creates a NEW entry with flags 0xa100 (bss) at the
+    current bssptr, and advances
+
+        bssptr += (size + 1) & ~1               /* 0x1486: even sizes */
+
+    Entries whose value is 0 - i.e. plain external references, and the
+    library's own `.comm _intin,0` style declarations - are SKIPPED, so a
+    symbol's position is set by the first object that declares it with a
+    NON-ZERO size, not by the first object that merely mentions it.
+
+  * Consequently the bss segment is
+
+        [ APSTART.O .bss  1028 bytes ]
+        [ every module's own .bss SECTION, in link order ]
+        [ all commons, bucket 0..31, each chain in insertion order ]
+
+    A C file-scope `static` becomes a .bss SECTION (as68 `L1: .ds.b n`,
+    in declaration order); a plain uninitialised global becomes a
+    `.comm`, i.e. a common.  That distinction is what decides which of
+    the two regions a variable lands in.
+
+Verification: work/bsspredict.py implements exactly this and reproduces
+the linked layout of every one of the 120 commons, and the bss size,
+without linking.
+
+
+2. WHAT THIS MEANT FOR THE RECONSTRUCTION
+-----------------------------------------
+The bss layout of the original is a function of the ORIGINAL SYMBOL
+NAMES (through the hash) and of the ORIGINAL DECLARATION ORDER.  Neither
+survives in the binary - but neither appears in the output either, so we
+are free to CHOOSE names and declaration order that reproduce the
+original's addresses.  The game's own addresses, recovered from every
+relocation value in MIDIMAZE_ORIG.PRG, are the specification
+(work/bss_target.txt).
+
+Three things were changed in the sources:
+
+  a) STATICS.  The 1912 bytes at 0x1f598..0x1fd10 are not commons at all:
+     they are module-local `static` variables, and their order is exactly
+     the link order of the modules that own them:
+
+        M1        vbclkret, miditmo                         4
+        AESINIT   strdrnm, plynmst                          8
+        RSCMAZE   joyrdy, joyfire                           4
+        DRAWWALL  viewmat[9][17][2], tabsize, tablist[20][2]  694
+        DRAW3D    drelcnt, drellst[100]                  1202
+        PLOT.S    _mult160, _mult80, _scroffa            1316
+
+     Each of those variables is used by exactly ONE module - which is the
+     independent confirmation that they really were statics.  _scroffa is
+     read by PLOT.S and ASM2.S, so it lives in PLOT.S's .bss block (with
+     .globl) and M1.C declares it `extern`.
+     tablist had been guessed at [64][2]; the gap says [20][2].
+
+  b) DECLARATION ORDER.  M1.O is the first game object on the link line,
+     so M1.C now declares EVERY common, in the game's allocation order,
+     in one block ("THE .bss COMMON BLOCK"); every other module declares
+     them `extern`.  That makes each bucket chain follow the block's
+     order, so only the bucket NUMBERS still have to be right.
+
+  c) NAMES.  Given (b), any bucket assignment that is non-decreasing down
+     the block works, subject to the pinned symbols below.  A DP picked
+     the assignment needing the fewest renames; 99 of the ~111 C
+     identifiers were renamed (last one or two characters only) to move
+     them into the required bucket.  Renaming a global changes no
+     generated code - verify_all.sh stayed at 0 diffs throughout.
+
+     PINNED symbols, whose names (and therefore buckets) are not ours:
+        library commons, allocated LAST in their bucket because the
+        libraries are read after every game object:
+            _c 1, _global 8, _control 16, _int_in 16, _int_out 16,
+            _ad_c 19, _gl_apid 23, _addr_in 24, _addr_ou 30
+        the VDI arrays (see 3):
+            intin 0, intout 1, ptsin 6, ptsout 7, contrl 24
+     Everything AFTER a library pin must have a strictly larger bucket
+     (it would otherwise be inserted in front of the library symbol);
+     everything after one of our own pins may share its bucket.
+
+
+3. THE FIVE "UNKNOWN" ARRAYS - they are the VDI parameter block
+--------------------------------------------------------------
+The gap analysis left four unexplained 256-byte arrays and one 24-byte
+array.  They are NOT padding: 26 relocations inside the VDIBIND library
+region (text 0x1be70..0x1bfb2) point at them.  VDIBIND only declares them
+with size 0 (`.comm _intin,0` etc.), so the real definition has to come
+from the application:
+
+        int contrl[12], intin[128], intout[128], ptsin[128], ptsout[128];
+
+the standard GEM boilerplate.  Their real names hash to buckets
+0/1/6/7/24, which is exactly - and uniquely - consistent with their
+addresses in the game.  That is the independent check that they are
+right, and it is what closed the last 26 relocations.
+
+
+4. SIZES CORRECTED (all from the gap between consecutive bss addresses)
+----------------------------------------------------------------------
+        tablist   256 -> 80        (a static, 20 x 2 words)
+        d8a_buf 133704 -> 133354
+        scrbuf   32600 -> 32256
+        clcnvbk/clcnvfr 36 -> 32   (DRAWSHAP had over-declared them)
+        tmscore     32 -> 8        (4 teams, not 16)
+        rscobja     56 -> 36       (9 pointers)
+        shpbhgt     34 -> 48   shpfoff  68 -> 96   shpshgt/shpsoff 48
+        shpboff  34/48 -> 24 + a SEPARATE 24-byte array (see 5)
+        mousehd      6 -> 2        (RSCMAZE's mousehd[3] is really the
+                                    three separate words mousehd/
+                                    mousedx/mousedy, which is why the
+                                    relocation values matched anyway)
+
+
+5. SYMBOLS SPLIT, MERGED OR DELETED
+-----------------------------------
+  SPLIT  shpboff: two independent arrays 24 bytes apart (0x288c6 and
+         0x288de).  The one HAPPYIND uses is the second; it is now
+         `shpbz` in HAPPYIND.C.
+  MERGED junk == dummy (0x20ac0); shpface == p49ef0 (0x49f10-region);
+         shpball == p4dc80.  Each pair had a single game address, i.e.
+         our reconstruction had invented two names for one variable.
+  DELETED tedtext.  It was never a bss variable: the game loads the long
+         at &rs_tedi, so `strcpsd(plynmst, tedtext)` is really
+         `strcpsd(plynmst, rs_tedi.te_ptext)` (te_ptext is at offset 0).
+
+
+6. A REAL SOURCE BUG THE RELOCATIONS EXPOSED
+--------------------------------------------
+The four drone "can go N/E/S/W" flags were assigned in the wrong order in
+the third of the three identical `switch` blocks in DRONE.C (the one at
+text 0x84ce, drone_set_direction_from_compass).  Alcyon C evaluates a
+chained assignment RIGHT TO LEFT, so `a = b = c = 0` stores c, b, a; the
+block had been written with the chain reversed relative to the other two.
+The text was byte-identical either way - only the relocated addresses
+differed, which is how it was found.  Fixed by writing the chain in the
+same order as the other two blocks.
+
+
+7. WHAT IS STILL NOT UNDERSTOOD
+-------------------------------
+  * Three 4-byte commons are allocated but referenced by nothing in the
+    whole binary, so only their size and position are evidence:
+        savmots 0x4af32   between saved_joyvec and saved_kbdsys - almost
+                          certainly the saved kbdvbase[7] motorvec, the
+                          one IKBD vector the game never hooks
+        rscun2  0x4dc70   two more RSC tree/object pointers next to
+        rscun3  0x4dc7c   rsrc_team/setname/about
+  * 8 bytes of library .bss at 0x20234..0x2023c (between PLOT.S's block
+    and VDIBIND's iioff/pioff/iooff/pooff) come from an OSBIND or AESBIND
+    member; they are referenced from library code only and are reproduced
+    correctly, but no name has been put to them.
+  * The C identifiers in the common block are, for the most part, no
+    longer the reconstruction's mnemonic names - they were perturbed in
+    their last character or two to hit the required hash bucket.  The
+    ANSI name in each declaration's trailing comment is authoritative;
+    linkcheck.py checks those comments stay consistent across modules.
+
+
+## Header array bounds vs. what M1.C actually reserves
+
+M1.H declares each shared global the way the CODE uses it; M1.C reserves the
+bss SIZE the original binary has.  For six variables those disagree, and the
+storage is the smaller of the two.  This is the original's behaviour, faithfully
+reproduced -- do NOT "fix" M1.C, it would move the bss layout and break
+byte-identity:
+
+  mousehh   M1.C 2 bytes (one int)   RSCMAZE writes mousehh[0..2]  (6 bytes)
+  rscoa     M1.C 36 bytes (9 ptrs)   AESINIT uses rscoa[11], [12]  (14 ptrs)
+  shpboff   M1.C 24 bytes (12 ints)  declared [24] by its users
+  tmscoru   M1.C  8 bytes (4 ints)   declared [16]; only 4 teams exist
+  joypkth   M1.C  4 bytes            declared char[3] -- fits, just padded
+  shpbz     M1.C 24 bytes            declared as a single int -- fits
+
+The first three genuinely run past their own common and into whatever LINK68
+placed next in the same hash bucket.  Reproduce, don't repair.
+
+Re-check with:  python3 symdump.py --sizes

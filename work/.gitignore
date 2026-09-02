@@ -1,0 +1,4 @@
+# Everything generated lives under build/ - nothing else should appear at the
+# top level.  `rm -rf build` is always safe: ./ntools/build.sh recreates the
+# toolchain and ./verify_all.sh + ./link68.sh recreate the rest.
+build/

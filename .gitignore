@@ -1,0 +1,4 @@
+.DS_Store
+
+# build output is ignored by work/.gitignore (work/build/ — the native
+# toolchain, per-module objects, the emulated GEMDOS drive and the linked PRG)
