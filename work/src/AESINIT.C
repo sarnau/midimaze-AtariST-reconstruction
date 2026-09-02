@@ -20,6 +20,7 @@
 
 #include "OSBIND.H"
 #include "VDIBIND.H"
+#include "RSCDEFS.H"
 extern	int	vro_cpyfm();		/* missing from the 1985 VDIBIND.H */
 #include "TOSDEFS.H"
 #include "M1.H"
@@ -351,14 +352,14 @@ initaes()			/* init_aes_window */
 	for (obj = 0; obj < 14; obj++)
 		rscoa[obj] = &rs_obj[rs_trin[obj]];
 	/* the background of the play dialog is transparent */
-	rscoa[8]->ob_type = G_IBOX;	/* RSCTREE_PLAY_DIALOG */
+	rscoa[RSCTREE_PLAY_DIALOG]->ob_type = G_IBOX;
 	/* set up the TEDINFO for the set-name dialog */
-	rscoa[11][1].ob_spec = (long) &rs_tedi;	/* RSCTREE_SET_NAME */
+	rscoa[RSCTREE_SET_NAME][SET_NAME_PLAYER].ob_spec = (long) &rs_tedi;
 	rs_tedi.te_ptext = rs_strs[rs_tedi.te_ptext];
 	rs_tedi.te_ptmplt = rs_strs[rs_tedi.te_ptmplt];
 	rs_tedi.te_pvalid = rs_strs[rs_tedi.te_pvalid];
 	/* show the menu bar */
-	menu_bar(rscoa[0], 1);	/* RSCTREE_MENU */
+	menu_bar(rscoa[RSCTREE_MENU], 1);
 	/* copy from logbase to Physbase() to restore the background in a redraw */
 	srcmfh.fd_addr = scrpts[0];
 	dstmfk.fd_addr = Physbase();
@@ -394,7 +395,7 @@ exitaes()			/* exit_aes_window */
 	wind_close(windhab);
 	wind_delete(windhab);
 	/* hide the menu bar */
-	menu_bar(rscoa[0], 0);	/* RSCTREE_MENU */
+	menu_bar(rscoa[RSCTREE_MENU], 0);
 }
 
 /* ================= F14B6E (game text 0x14b6e) ================= */
@@ -492,14 +493,14 @@ int isSolo;
 			}
 		} else {	/* MU_MESAG: only 2 types were asked for */
 			switch (buffer[0]) {
-			case 10:			/* MN_SELECTED */
+			case MN_SELECTED:
 				redrwbg(windhab);
 				menuTitleId = buffer[3];
 				menuItemId = buffer[4];
 				switch (menuTitleId) {
-				case 3:			/* TITLE_ABOUT */
+				case TITLE_ABOUT:
 					switch (menuItemId) {
-					case 7:		/* ABOUT */
+					case ABOUT:
 						if (isSolo == 0) {
 							/* remove all pending MIDI bytes */
 							while (Bconstat(MIDI))
@@ -512,18 +513,18 @@ int isSolo;
 						redrwbg(windhab);
 						graf_mouse(M_ON, 0L);
 						form_alert(1, "[2][ |What about it?][tee-hee]");
-						rscoa[12][5].ob_state &= ~(SELECTED | DISABLED);
-						rscoa[12][5].ob_flags |= DEFAULT;
-						doabout(12);	/* do_about_dialog(RSCTREE_ABOUT) */
+						rscoa[RSCTREE_ABOUT][ABOUT_WOW].ob_state &= ~(SELECTED | DISABLED);
+						rscoa[RSCTREE_ABOUT][ABOUT_WOW].ob_flags |= DEFAULT;
+						doabout(RSCTREE_ABOUT);
 						break;
 					default:
 						break;
 					}
-					menu_tnormal(rscoa[0], 3, 1);
+					menu_tnormal(rscoa[RSCTREE_MENU], TITLE_ABOUT, 1);
 					break;
-				case 4:			/* TITLE_MAZE */
+				case TITLE_MAZE:
 					switch (menuItemId) {
-					case 16:	/* MAZE_LOAD */
+					case MAZE_LOAD:
 						fsel_input(filepath, filename, &pbutton);
 						if (pbutton) {
 							graf_mouse(HOURGLASS, 0L);
@@ -550,7 +551,7 @@ int isSolo;
 							graf_mouse(ARROW, 0L);
 						}
 						break;
-					case 17:	/* MAZE_RESET_SCORE */
+					case MAZE_RESET_SCORE:
 						if (isSolo == 0) {
 							while (Bconstat(MIDI))
 								Bconin(MIDI) & 255;
@@ -559,12 +560,12 @@ int isSolo;
 						}
 						for (i = 0; i < 16; i++)
 							scortv[i] = 0;
-						graf_mouse(256, 0L);
+						graf_mouse(M_OFF, 0L);
 						updnote(teamflj ? 4 : plydrcu);	/* update_notes_score() */
 						Setscreen(scrpts[1], scrpts[1], -1);
-						graf_mouse(257, 0L);
+						graf_mouse(M_ON, 0L);
 						break;
-					case 22:	/* set names */
+					case MAZE_SET_NAMES:
 						if (isSolo == 0) {
 							while (Bconstat(MIDI))
 								Bconin(MIDI) & 255;
@@ -588,7 +589,7 @@ ringerr:
 							machoaa = 1;
 						plynmed(isSolo);	/* playername_edit_dialog() */
 						break;
-					case 19:	/* MAZE_PLAY */
+					case MAZE_PLAY:
 play:
 						wind_update(1);		/* BEG_UPDATE */
 						if (mazldfl == 0) {
@@ -620,10 +621,10 @@ midierr:
 							}
 						} else
 							machoaa = 1;
-						prefReturnCode = dopref(rscoa[8], 16 - machoaa, drontv);
+						prefReturnCode = dopref(rscoa[RSCTREE_PLAY_DIALOG], 16 - machoaa, drontv);
 						wind_update(0);		/* END_UPDATE */
-						menu_tnormal(rscoa[0], 4, 1);
-						graf_mouse(256, 0L);
+						menu_tnormal(rscoa[RSCTREE_MENU], TITLE_MAZE, 1);
+						graf_mouse(M_OFF, 0L);
 						redrwbg(windhab);
 						if (isSolo == 0) {
 							Bconout(MIDI, 128);
@@ -631,7 +632,7 @@ midierr:
 								goto midierr;
 						}
 						if (prefReturnCode < 0) {
-							graf_mouse(257, 0L);
+							graf_mouse(M_ON, 0L);
 							break;
 						}
 						if (isSolo == 0) {
@@ -659,7 +660,7 @@ midierr:
 							exitjoy();	/* exit_joystick() */
 						else
 							exitmou();	/* exit_mouse() */
-						graf_mouse(257, 0L);
+						graf_mouse(M_ON, 0L);
 						if (midiByte < 0) {
 							if (midiByte == -1)
 								form_alert(1, "[3][ |The MIDI ring|has timed out.][Uh-oh]");
@@ -668,12 +669,12 @@ midierr:
 							else
 								form_alert(1, "[3][ |Guru bu-bu:|(maze too small?)][ok]");
 						}
-						graf_mouse(256, 0L);
+						graf_mouse(M_OFF, 0L);
 						updnote(teamflj ? 4 : plydrcu);
 						Setscreen(scrpts[1], scrpts[1], -1);
-						graf_mouse(257, 0L);
+						graf_mouse(M_ON, 0L);
 						break;
-					case 20:	/* quit */
+					case MAZE_QUIT:
 						midiByte = form_alert(2, "[2][ |Do you really|wanna quit?][Yeah|Nah]");
 						if (midiByte != 1)
 							break;
@@ -683,25 +684,25 @@ midierr:
 					default:
 						break;
 					}
-					menu_tnormal(rscoa[0], 4, 1);
+					menu_tnormal(rscoa[RSCTREE_MENU], TITLE_MAZE, 1);
 					break;
 				default:
 					break;
 				}
 				break;
-			case 20:			/* WM_REDRAW */
-			case 21:			/* WM_TOPPED */
-			case 29:			/* WM_NEWTOP */
-				graf_mouse(256, 0L);
+			case WM_REDRAW:
+			case WM_TOPPED:
+			case WM_NEWTOP:
+				graf_mouse(M_OFF, 0L);
 				redrwbg(buffer[3]);
-				graf_mouse(257, 0L);
+				graf_mouse(M_ON, 0L);
 				break;
 			default:
 				break;
 			}
 		}
 	}
-	graf_mouse(256, 0L);
+	graf_mouse(M_OFF, 0L);
 	return(returnCode);
 }
 
@@ -713,39 +714,42 @@ midierr:
  */
 
 /* how many lives after a revive: 1, 2 or 3 */
-int	revlivi[3] = { 42, 43, 44 };		/* revive_lives_rscindices, 0x1e4aa */
+int	revlivi[3] = { PREF_1LIFE, PREF_2LIVES, PREF_3LIVES };	/* 0x1e4aa */
 /* 3 drone types: how many of each type */
 int	rscdron[3] = { 0, 0, 0 };		/* rsc_drones, 0x1e4b0 */
 /* 3 drone types: up arrows to increase their numbers */
-int	drcntup[3] = { 11, 16, 21 };		/* drone_count_up_rscindices */
+int	drcntup[3] = { DUMB_UP, PLAIN_UP, NINJA_UP };
 /* 3 drone types: down arrows to decrease their numbers */
-int	drcntdn[3] = { 12, 17, 22 };		/* drone_count_down_rscindices */
+int	drcntdn[3] = { DUMB_DOWN, PLAIN_DOWN, NINJA_DOWN };
 /* 3 drone types: the actual number value */
-int	drcntnr[3] = { 14, 19, 24 };		/* drone_count_number_rscindices */
+int	drcntnr[3] = { DUMB_VAL, PLAIN_VAL, NINJA_VAL };
 /* 3 drone types: box to redraw the cell */
-int	drcntbx[3] = { 10, 15, 20 };		/* drone_count_box_rscindices */
+int	drcntbx[3] = { DUMB_BOX, PLAIN_BOX, NINJA_BOX };
 
 int	teamgrp[16][4] = {		/* team_group_rscindices, 0x1e4ce */
-	{  4,  5,  6,  7 },
-	{ 10, 11, 12, 13 },
-	{ 16, 17, 18, 19 },
-	{ 22, 23, 24, 25 },
-	{ 29, 30, 31, 32 },
-	{ 35, 36, 37, 38 },
-	{ 41, 42, 43, 44 },
-	{ 47, 48, 49, 50 },
-	{ 54, 55, 56, 57 },
-	{ 60, 61, 62, 63 },
-	{ 66, 67, 68, 69 },
-	{ 72, 73, 74, 75 },
-	{ 79, 80, 81, 82 },
-	{ 85, 86, 87, 88 },
-	{ 91, 92, 93, 94 },
-	{ 97, 98, 99, 100 },
+	{ PLAYER_1_TEAM_1, PLAYER_1_TEAM_2, PLAYER_1_TEAM_3, PLAYER_1_TEAM_4 },
+	{ PLAYER_2_TEAM_1, PLAYER_2_TEAM_2, PLAYER_2_TEAM_3, PLAYER_2_TEAM_4 },
+	{ PLAYER_3_TEAM_1, PLAYER_3_TEAM_2, PLAYER_3_TEAM_3, PLAYER_3_TEAM_4 },
+	{ PLAYER_4_TEAM_1, PLAYER_4_TEAM_2, PLAYER_4_TEAM_3, PLAYER_4_TEAM_4 },
+	{ PLAYER_5_TEAM_1, PLAYER_5_TEAM_2, PLAYER_5_TEAM_3, PLAYER_5_TEAM_4 },
+	{ PLAYER_6_TEAM_1, PLAYER_6_TEAM_2, PLAYER_6_TEAM_3, PLAYER_6_TEAM_4 },
+	{ PLAYER_7_TEAM_1, PLAYER_7_TEAM_2, PLAYER_7_TEAM_3, PLAYER_7_TEAM_4 },
+	{ PLAYER_8_TEAM_1, PLAYER_8_TEAM_2, PLAYER_8_TEAM_3, PLAYER_8_TEAM_4 },
+	{ PLAYER_9_TEAM_1, PLAYER_9_TEAM_2, PLAYER_9_TEAM_3, PLAYER_9_TEAM_4 },
+	{ PLAYER_10_TEAM_1, PLAYER_10_TEAM_2, PLAYER_10_TEAM_3, PLAYER_10_TEAM_4 },
+	{ PLAYER_11_TEAM_1, PLAYER_11_TEAM_2, PLAYER_11_TEAM_3, PLAYER_11_TEAM_4 },
+	{ PLAYER_12_TEAM_1, PLAYER_12_TEAM_2, PLAYER_12_TEAM_3, PLAYER_12_TEAM_4 },
+	{ PLAYER_13_TEAM_1, PLAYER_13_TEAM_2, PLAYER_13_TEAM_3, PLAYER_13_TEAM_4 },
+	{ PLAYER_14_TEAM_1, PLAYER_14_TEAM_2, PLAYER_14_TEAM_3, PLAYER_14_TEAM_4 },
+	{ PLAYER_15_TEAM_1, PLAYER_15_TEAM_2, PLAYER_15_TEAM_3, PLAYER_15_TEAM_4 },
+	{ PLAYER_16_TEAM_1, PLAYER_16_TEAM_2, PLAYER_16_TEAM_3, PLAYER_16_TEAM_4 },
 };
 
 int	rscplyn[16] = {			/* rsc_playername_rscindices, 0x1e54e */
-	3, 9, 15, 21, 28, 34, 40, 46, 53, 59, 65, 71, 78, 84, 90, 96,
+	PLAYER_1, PLAYER_2, PLAYER_3, PLAYER_4,
+	PLAYER_5, PLAYER_6, PLAYER_7, PLAYER_8,
+	PLAYER_9, PLAYER_10, PLAYER_11, PLAYER_12,
+	PLAYER_13, PLAYER_14, PLAYER_15, PLAYER_16,
 };
 char	*drtypbr[5] = {			/* str_drone_type_br_array, 0x1e56e */
 	"(Target)", "(Standard)", "(Ninja)", "-------", "Player# xx",
@@ -852,11 +856,11 @@ again:
 			/* do the team dialog */
 			form_do(rsctev, 0);
 			/* deselect the exit button of the team dialog */
-			rsctev[101].ob_state &= ~SELECTED;
+			rsctev[TEAM_OK].ob_state &= ~SELECTED;
 			form_dial(3, fo_cx, fo_cy, fo_cw, fo_ch, fo_cx, fo_cy, fo_cw, fo_ch);
-			graf_mouse(256, 0L);
+			graf_mouse(M_OFF, 0L);
 			redrwbg(windhab);
-			graf_mouse(257, 0L);
+			graf_mouse(M_ON, 0L);
 			goto again;
 		}
 		/*
@@ -893,7 +897,7 @@ again:
 	reviver = (tree[39].ob_state & 1) ? 50 : 100;
 	if (tree[54].ob_state & 1) {	/* is "Teams" selected? */
 		teamflj = 1;
-		frndfy = rsctev[102].ob_state & SELECTED;	/* FRIENDLY_FIRE */
+		frndfy = rsctev[FRIENDLY_FIRE].ob_state & SELECTED;
 		/* assign the players to the teams */
 		for (i = 0; i < 16; i++)
 			for (j = 0; j < 4; j++)
@@ -957,9 +961,9 @@ int isMidicamFlag;
 
 	/* draw a window showing whether we are the MIDIcam or a slave */
 	if (usrmci = isMidicamFlag)
-		rscbdlg(13);		/* RSCTREE_MIDICAM */
+		rscbdlg(RSCTREE_MIDICAM);
 	else
-		rscbdlg(1);		/* RSCTREE_SLAVE */
+		rscbdlg(RSCTREE_SLAVE);
 	/* make sure we get the shift status */
 	ctupdsh(1);			/* _conterm_update_shift_status() */
 	input_device = 1;		/* INPUT_JOYSTICK */
@@ -986,11 +990,11 @@ int isMidicamFlag;
 				if (key_code == 2098) {		/* ALT-M */
 					input_device = 0;	/* INPUT_MOUSE */
 					redrwbg(windhab);
-					rscbdlg(5);		/* RSCTREE_MOUSE_CTRL */
+					rscbdlg(RSCTREE_MOUSE_CTRL);
 				} else if (key_code == 2084) {	/* ALT-J */
 					input_device = 1;	/* INPUT_JOYSTICK */
 					redrwbg(windhab);
-					rscbdlg(6);		/* RSCTREE_JOYSTICK_CTRL */
+					rscbdlg(RSCTREE_JOYSTICK_CTRL);
 				} else if (key_code == 2064) {	/* ALT-Q */
 					returnCode = -1;	/* DISPATCH_QUIT */
 					dontExitLoop = 0;
@@ -1021,10 +1025,10 @@ int isMidicamFlag;
 			savpscr(1);	/* save_part_of_screen_for_dialog() */
 			redrwbg(windhab);
 			/* disable the button, the master controls it */
-			rscaboc[5].ob_state |= DISABLED;
-			rscaboc[5].ob_state &= ~SELECTED;
-			rscaboc[5].ob_flags &= ~DEFAULT;
-			rscbdlg(12);			/* RSCTREE_ABOUT */
+			rscaboc[ABOUT_WOW].ob_state |= DISABLED;
+			rscaboc[ABOUT_WOW].ob_state &= ~SELECTED;
+			rscaboc[ABOUT_WOW].ob_flags &= ~DEFAULT;
+			rscbdlg(RSCTREE_ABOUT);
 		} else if (midiByte == 129) {		/* MIDI_RESET_SCORE */
 			for (i = 0; i < 16; i++)
 				scortv[i] = 0;
@@ -1066,11 +1070,11 @@ int isMidicamFlag;
 				exitmou();		/* exit_mouse() */
 			if (midiByte < 0) {
 				if (midiByte == -1)
-					rscbdlg(2);	/* RSCTREE_MIDIRING_TIMEOUT */
+					rscbdlg(RSCTREE_MIDIRING_TIMEOUT);
 				else if (midiByte == -2)
-					rscbdlg(3);	/* RSCTREE_GAME_TERMINATED */
+					rscbdlg(RSCTREE_GAME_TERMINATED);
 				else
-					rscbdlg(4);	/* RSCTREE_MAZE_ERROR */
+					rscbdlg(RSCTREE_MAZE_ERROR);
 			}
 			updnote(teamflj ? 4 : plydrcu);
 			Setscreen(scrpts[1], scrpts[1], -1);
@@ -1123,7 +1127,7 @@ int isSolo;
 	/* allow the user to enter a new name */
 	form_do(rscsb, 0);
 	/* deselect the exit button */
-	rscsb[2].ob_state &= ~SELECTED;
+	rscsb[SET_NAME_OK].ob_state &= ~SELECTED;
 	form_dial(3, fo_cx, fo_cy, fo_cw, fo_ch, fo_cx, fo_cy, fo_cw, fo_ch);
 	if (ownnume == 0)
 		graf_mouse(M_OFF, 0L);

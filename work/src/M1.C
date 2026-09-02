@@ -19,6 +19,7 @@
  */
 #include "OSBIND.H"
 #include "VDIBIND.H"
+#include "RSCDEFS.H"
 /*
  * The 1985 VDIBIND.H predates the virtual-workstation and raster-op bindings,
  * so it declares v_clrwk() but not these three.  They are in the VDIBIND
@@ -1023,7 +1024,7 @@ int isSolo, useJoystick;
 			} else {
 				/* show a buttonless dialog on the slaves */
 				copyscr();
-				rscbdlg(10);		/* RSCTREE_SUSPENDED */
+				rscbdlg(RSCTREE_SUSPENDED);
 				/* forward the master's answer (no timeout here) */
 				i = Bconin(MIDI) & 255;
 				Bconout(MIDI, i);
