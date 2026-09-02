@@ -182,6 +182,35 @@ char *pathname, *filename;
 
 /* ============ F17706 (game text 0x17706) ============ */
 
+/*
+ * mazedx IS 64x64 -- but it CANNOT be declared `char mazedx[64][64]`.
+ *
+ * The size would be right (4096 either way, so the bss common does not move),
+ * and `mazedx[fieldY][fieldX]` reads far better than the flat index below.
+ * It generates different code, though:
+ *
+ *	mazedx[(fieldY << 6) + (long) fieldX]	mazedx[fieldY][fieldX]
+ *	    move    R0,R8			    ext.l   R0
+ *	    move    10(R14),R9			    move    10(R14),R1
+ *	    add.l   R9,R8			    ext.l   R1
+ *						    add.l   R1,R0
+ *						    move.l  R0,R8
+ *
+ * A two-dimensional subscript makes Alcyon sign-extend both indices to long
+ * before it scales the row, so each of the three access sites here and in
+ * setmazd() below grows an ext.l pair and everything after them shifts.
+ *
+ * The flat form with the explicit (long) cast does not sign-extend: the cast
+ * is what lets the compiler move the word straight into a long register.  So
+ * that cast is load-bearing, not decoration -- and since the original binary
+ * carries no ext.l here, the ORIGINAL source cannot have used a [64][64]
+ * array either.  It was a flat char[4096], indexed exactly like this.
+ *
+ * (A second reason: AESINIT.C walks the same array linearly over all 4096
+ * bytes to ship the maze over MIDI, which a 2-D declaration would force
+ * through a cast as well.)
+ */
+
 getmazd(fieldY, fieldX, flipped)	/* get_maze_data */
 int fieldY, fieldX, flipped;
 {
