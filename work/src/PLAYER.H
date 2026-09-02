@@ -23,7 +23,8 @@
 #define DRONE_NINJA	'k'		/* #107 Not so Dumb */
 
 #define PLAYER_MAX_TEAMS	4
-#define PLAYER_MOTION_ROTATE	8
+#define PLAYER_MOTION_SPEED	32	/* pixels per step, forward */
+#define PLAYER_MOTION_ROTATE	8	/* direction units per step */
 
 /* joystick bits */
 #define JOYSTICK_UP		0x01

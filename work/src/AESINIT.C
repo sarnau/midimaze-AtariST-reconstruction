@@ -7,15 +7,15 @@
  * jump table (data 0x1e48e) sits BETWEEN the RSC tables (0x1cdf6..0x1e48c)
  * and the prefdlg tables (0x1e4aa..0x1e58e), and all the string literals of
  * init_aes_window, master_solo_loop and print_playername are collected in ONE
- * block at 0x1e58e..0x1ebb0 -- which also holds, FIRST, the 92 literals of the
- * rs_strings[] initializer at the top of this file.  c168 emits a module's
+ * block at 0x1e58e..0x1ebb0 -- which also holds, FIRST, the 92 literals of
+ * rs_strings[], from the RSTEST.RSH included below.  c168 emits a module's
  * string literals in first-use order at the END of that module's data, so all
- * of these functions must be in the same module.
+ * of these functions must be in the same module, and the resource has to be
+ * included HERE, ahead of them.
  *
- * Everything from "rs_" down to rs_name is the compiled-in GEM resource
- * (RSTEST.RSC, 219 objects / 14 trees).  It is byte-for-byte the resource in
- * the shipped binary; the rstest.rsc in the ANSI reference tree is a LATER
- * revision (223 objects / 15 trees) and must not be used.
+ * The resource itself (219 objects / 14 trees) is RSTEST.RSH; RSTEST.H names
+ * its trees and objects.  Both are RSC editor exports -- do not hand-edit
+ * them, regenerate from ../../RSC/rstest.rsc.
  */
 
 #include "OSBIND.H"
@@ -44,7 +44,7 @@ int	mazldfl = 0;		/* maze_loaded_flag, data 0x1e48c */
 static char	*strdrnm;	/* str_drone_name,   bss 0x1f59c */
 static char	*plynmst;	/* playerNameStrPtr, bss 0x1f5a0 */
 
-/* ================= F146D4 (game text 0x146d4) ================= */
+/* ============ F146D4 (game text 0x146d4) ============ */
 
 /* redraw_window_background */
 redrwbg(wi_ghandle)
@@ -69,7 +69,7 @@ int wi_ghandle;
 	wind_update(END_UPDATE);
 }
 
-/* ================= F147A8 (game text 0x147a8) ================= */
+/* ============ F147A8 (game text 0x147a8) ============ */
 
 initaes()			/* init_aes_window */
 {
@@ -80,17 +80,17 @@ initaes()			/* init_aes_window */
 	index = 0;
 	rsctref = rs_object;	/* unused */
 	/* fix the whole resource tree */
-	for (obj = 0; obj < 219; obj++) {
+	for (obj = 0; obj < NUM_OBS; obj++) {
 		rsrc_obfix(rs_object, obj);
-		if (rs_object[obj].ob_type == 32		/* G_TITLE */
-		    || rs_object[obj].ob_type == 28	/* G_STRING */
-		    || rs_object[obj].ob_type == 26)	/* G_BUTTON */
+		if (rs_object[obj].ob_type == G_TITLE
+		    || rs_object[obj].ob_type == G_STRING
+		    || rs_object[obj].ob_type == G_BUTTON)
 			rs_object[obj].ob_spec = (long) rs_strings[index++];
-		else if (rs_object[obj].ob_type == 30)	/* G_FBOXTEXT */
+		else if (rs_object[obj].ob_type == G_FBOXTEXT)
 			index += 3;	/* that is set up further down */
 	}
 	/* generate an address table for all used trees */
-	for (obj = 0; obj < 14; obj++)
+	for (obj = 0; obj < NUM_TREE; obj++)
 		rscoa[obj] = &rs_object[rs_trindex[obj]];
 	/* the background of the play dialog is transparent */
 	rscoa[RSCTREE_PLAY_DIALOG]->ob_type = G_IBOX;
@@ -129,7 +129,7 @@ initaes()			/* init_aes_window */
 	return(0);
 }
 
-/* ================= F14B3E (game text 0x14b3e) ================= */
+/* ============ F14B3E (game text 0x14b3e) ============ */
 
 exitaes()			/* exit_aes_window */
 {
@@ -139,7 +139,7 @@ exitaes()			/* exit_aes_window */
 	menu_bar(rscoa[RSCTREE_MENU], 0);
 }
 
-/* ================= F14B6E (game text 0x14b6e) ================= */
+/* ============ F14B6E (game text 0x14b6e) ============ */
 
 mstloop(isSolo)			/* master_solo_loop */
 int isSolo;
@@ -215,7 +215,7 @@ int isSolo;
 					  0, 0,
 					  &junko, &junko, &junko,
 					  &keyboard_state, &key_code, &junko);
-		if (which_events & 1) {			/* MU_KEYBD */
+		if (which_events & MU_KEYBD) {
 			if ((key_code & 255) == 13)
 				goto play;
 			key_code = (key_code >> 8) | (keyboard_state << 8);
@@ -332,7 +332,7 @@ ringerr:
 						break;
 					case MAZE_PLAY:
 play:
-						wind_update(1);		/* BEG_UPDATE */
+						wind_update(BEG_UPDATE);
 						if (mazldfl == 0) {
 							form_alert(1, "[3][ |Please load|a maze first][OK]");
 							break;
@@ -363,7 +363,7 @@ midierr:
 						} else
 							machoaa = 1;
 						prefReturnCode = dopref(rscoa[RSCTREE_PLAY_DIALOG], 16 - machoaa, drontv);
-						wind_update(0);		/* END_UPDATE */
+						wind_update(END_UPDATE);
 						menu_tnormal(rscoa[RSCTREE_MENU], TITLE_MAZE, 1);
 						graf_mouse(M_OFF, 0L);
 						redrwbg(windhab);
@@ -497,7 +497,7 @@ char	*drtypbr[5] = {			/* str_drone_type_br_array, 0x1e56e */
 };
 char	*drnames[3] = { "Target #", "Std.Drone ", "Ninja #" };	/* droneNames, 0x1e582 */
 
-/* ================= F156DE (game text 0x156de) ================= */
+/* ============ F156DE (game text 0x156de) ============ */
 
 rscfrev(tree)			/* rsc_flags_revive */
 OBJECT *tree;
@@ -506,13 +506,13 @@ OBJECT *tree;
 
 	/* set the buttons for the revive time (Fast/Slow) */
 	if (reviver == 50) {		/* TIME_REVIVE_FAST */
-		i = 39;			/* REVIVE_FAST */
-		j = 38;			/* REVIVE_SLOW */
+		i = REVIVE_FAST;
+		j = REVIVE_SLOW;
 	} else {
 		i = 38;
 		j = 39;
 	}
-	tree[i].ob_state |= 1;		/* SELECTED */
+	tree[i].ob_state |= SELECTED;
 	tree[j].ob_state &= ~1;
 	/* set the 3 buttons for the revive lives (1,2,3) */
 	for (i = 0; i < 3; i++) {
@@ -523,7 +523,7 @@ OBJECT *tree;
 	}
 }
 
-/* ================= F1579E (game text 0x1579e) ================= */
+/* ============ F1579E (game text 0x1579e) ============ */
 
 dopref(tree, possibleDroneCount, droneCountPtr)	/* do_preference_form */
 OBJECT *tree;
@@ -538,18 +538,18 @@ int *droneCountPtr;
 	((char *) tree[45].ob_spec)[10] = machoaa == 1 ? ' ' : 's';
 	/* set the buttons for the reload time (Fast/Slow) */
 	if (reloadp == 10) {		/* TIME_RELOAD_FAST */
-		i = 29;			/* RELOAD_FAST */
-		j = 30;			/* RELOAD_SLOW */
+		i = RELOAD_FAST;
+		j = RELOAD_SLOW;
 	} else {
 		i = 30;
 		j = 29;
 	}
-	tree[i].ob_state |= 1;		/* SELECTED */
+	tree[i].ob_state |= SELECTED;
 	tree[j].ob_state &= ~1;
 	/* set the buttons for the regen time (Fast/Slow) */
 	if (regenth == 100) {		/* TIME_REGEN_FAST */
-		i = 34;			/* REGEN_FAST */
-		j = 33;			/* REGEN_SLOW */
+		i = REGEN_FAST;
+		j = REGEN_SLOW;
 	} else {
 		i = 33;
 		j = 34;
@@ -584,7 +584,7 @@ again:
 		/* Yeah/Nah (start or cancel the game) */
 		if (obj_index == 49 || obj_index == 48)
 			break;
-		if (obj_index == 54) {		/* PREF_TEAMS */
+		if (obj_index == PREF_TEAMS) {
 			tree[54].ob_state |= 1;		/* select the team button */
 			updnams(rscdron);	/* update the names in the team dialog */
 			objc_draw(tree, 54, 999, fo_cx, fo_cy, fo_cw, fo_ch);
@@ -646,9 +646,9 @@ again:
 					plydaar[i].ply_team = j;
 	} else
 		teamflj = 0;
-	if (tree[42].ob_state & 1)		/* PREF_1LIFE */
+	if (tree[PREF_1LIFE].ob_state & SELECTED)
 		revivf = 1;
-	else if (tree[43].ob_state & 1)		/* PREF_2LIVES */
+	else if (tree[PREF_2LIVES].ob_state & SELECTED)
 		revivf = 2;
 	else
 		revivf = 3;
@@ -658,7 +658,7 @@ again:
 	return(0);
 }
 
-/* ================= F15EB8 (game text 0x15eb8) ================= */
+/* ============ F15EB8 (game text 0x15eb8) ============ */
 
 updnams(droneList)		/* update_names_in_rsc */
 int *droneList;
@@ -677,7 +677,7 @@ int *droneList;
 		}
 }
 
-/* ================= F15F88 (game text 0x15f88) ================= */
+/* ============ F15F88 (game text 0x15f88) ============ */
 
 /*
  * STRING.C -- text 0x15f88
@@ -692,7 +692,7 @@ char *srcPtr, *destPtr;
 		;
 }
 
-/* ================= F15FAE (game text 0x15fae) ================= */
+/* ============ F15FAE (game text 0x15fae) ============ */
 
 slvloop(isMidicamFlag)		/* slave_midicam_loop */
 int isMidicamFlag;
@@ -845,7 +845,7 @@ int isMidicamFlag;
 	return(returnCode);
 }
 
-/* ================= F165C0 (game text 0x165c0) ================= */
+/* ============ F165C0 (game text 0x165c0) ============ */
 
 plynmed(isSolo)			/* playername_edit_dialog */
 int isSolo;
@@ -888,7 +888,7 @@ int isSolo;
 	}
 }
 
-/* ================= F1680E (game text 0x1680e) ================= */
+/* ============ F1680E (game text 0x1680e) ============ */
 
 midsndn()			/* midi_send_playernames */
 {
@@ -938,7 +938,7 @@ midsndn()			/* midi_send_playernames */
 	}
 }
 
-/* ================= F169D2 (game text 0x169d2) ================= */
+/* ============ F169D2 (game text 0x169d2) ============ */
 
 prplynm(player)			/* print_playername */
 int player;
@@ -973,7 +973,7 @@ int player;
 	}
 }
 
-/* ================= F16AEC (game text 0x16aec) ================= */
+/* ============ F16AEC (game text 0x16aec) ============ */
 
 snddats()			/* send_datas */
 {
@@ -1057,7 +1057,7 @@ snddats()			/* send_datas */
 	return(0);
 }
 
-/* ================= F16E5A (game text 0x16e5a) ================= */
+/* ============ F16E5A (game text 0x16e5a) ============ */
 
 rcvdats()			/* receive_datas */
 {

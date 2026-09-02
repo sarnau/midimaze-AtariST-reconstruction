@@ -34,7 +34,7 @@
 /* set by drone_check_directions(): is that neighbour field free? */
 /* set by drone_sub_findMoveToTarget(): which way does the drone want to go? */
 
-/* ---- F40F8 ---- */
+/* ============ F40F8 (game text 0x40f8) ============ */
 /*
  * drone_setup(humanPlayers)
  */
@@ -323,7 +323,7 @@ int humanPlayers;
 	}
 }
 
-/* ---- F4C42 ---- */
+/* ============ F4C42 (game text 0x4c42) ============ */
 /*
  * drone_action(player)
  */
@@ -509,7 +509,7 @@ int player;
 	}
 }
 
-/* ---- F57FA ---- */
+/* ============ F57FA (game text 0x57fa) ============ */
 /*
  * drone_move(player)
  */
@@ -607,7 +607,7 @@ int player;
 	return(0);
 }
 
-/* ---- F5D4E ---- */
+/* ============ F5D4E (game text 0x5d4e) ============ */
 /*
  * drone_check_directions(player, canNorthPtr, canSouthPtr, canEastPtr,
  *                        canWestPtr, useAltCoord, altYField, altXField)
@@ -640,7 +640,7 @@ int useAltCoord, altYField, altXField;
 		*canEastPtr = 1;
 }
 
-/* ---- F5E5E ---- */
+/* ============ F5E5E (game text 0x5e5e) ============ */
 /*
  * drone_sub_findMoveToTarget(player)
  */
@@ -748,7 +748,7 @@ int player;
 	}
 }
 
-/* ---- F6400 ---- */
+/* ============ F6400 (game text 0x6400) ============ */
 /*
  * drone_sub_ninja(player)
  */
@@ -1109,7 +1109,7 @@ int player;
 	}
 }
 
-/* ---- F77C4 ---- */
+/* ============ F77C4 (game text 0x77c4) ============ */
 /*
  * drone_generate_joystickdata(player)
  */
@@ -1194,7 +1194,7 @@ int player;
 	}
 }
 
-/* ---- F7B36 ---- */
+/* ============ F7B36 (game text 0x7b36) ============ */
 /*
  * drone_aim2target(player)
  */
@@ -1232,7 +1232,7 @@ int player;
 	return(1);
 }
 
-/* ---- F7CEE ---- */
+/* ============ F7CEE (game text 0x7cee) ============ */
 /*
  * drone_delta_into_direction(deltaY, deltaX)
  */
@@ -1272,7 +1272,7 @@ int deltaY, deltaX;
 	return((128 - angle) & 255);
 }
 
-/* ---- F7E06 ---- */
+/* ============ F7E06 (game text 0x7e06) ============ */
 /*
  * drone_isTargetIsVisibleNorth(player, fieldY, fieldX)
  */
@@ -1313,7 +1313,7 @@ int player, fieldY, fieldX;
 		return(1);
 }
 
-/* ---- F7F80 ---- */
+/* ============ F7F80 (game text 0x7f80) ============ */
 /*
  * drone_isTargetIsVisibleSouth(player, fieldY, fieldX)
  */
@@ -1354,7 +1354,7 @@ int player, fieldY, fieldX;
 		return(1);
 }
 
-/* ---- F80FE ---- */
+/* ============ F80FE (game text 0x80fe) ============ */
 /*
  * drone_isTargetIsVisibleEast(player, fieldY, fieldX)
  */
@@ -1395,7 +1395,7 @@ int player, fieldY, fieldX;
 		return(1);
 }
 
-/* ---- F827C ---- */
+/* ============ F827C (game text 0x827c) ============ */
 /*
  * drone_isTargetIsVisibleWest(player, fieldY, fieldX)
  */
@@ -1436,7 +1436,7 @@ int player, fieldY, fieldX;
 		return(1);
 }
 
-/* ---- F83F6 ---- */
+/* ============ F83F6 (game text 0x83f6) ============ */
 /*
  * drone_set_position(player, viewCompassDirChar)
  */
@@ -1490,7 +1490,7 @@ int player, viewCompassDirChar;
 	}
 }
 
-/* ---- F8734 ---- */
+/* ============ F8734 (game text 0x8734) ============ */
 /*
  * drone_sub_standard(player)
  */
@@ -1583,7 +1583,7 @@ int player;
 	}
 }
 
-/* ---- F8BE0 ---- */
+/* ============ F8BE0 (game text 0x8be0) ============ */
 /* drone_sub_ninja_plan */
 drnplan(player, wantedDirChar)
 int player;
@@ -3032,7 +3032,7 @@ int wantedDirChar;
 	}
 }
 
-/* ---- FE350 ---- */
+/* ============ FE350 (game text 0xe350) ============ */
 /* drone_sub_ninja_north */
 drnnort(player, wantedDirChar)
 int player, wantedDirChar;
@@ -3486,7 +3486,7 @@ int player, wantedDirChar;
 	}
 }
 
-/* ---- FFC36 ---- */
+/* ============ FFC36 (game text 0xfc36) ============ */
 /* drone_sub_ninja_south */
 drnsout(player, wantedDirChar)
 int player, wantedDirChar;
@@ -3890,7 +3890,7 @@ int player, wantedDirChar;
 	}
 }
 
-/* ---- F1128E ---- */
+/* ============ F1128E (game text 0x1128e) ============ */
 /* drone_sub_ninja_east */
 drneast(player, wantedDirChar)
 int player, wantedDirChar;
@@ -4343,7 +4343,7 @@ int player, wantedDirChar;
 	}
 }
 
-/* ---- F12B6A ---- */
+/* ============ F12B6A (game text 0x12b6a) ============ */
 /* drone_sub_ninja_west */
 drnwest(player, wantedDirChar)
 int player, wantedDirChar;
@@ -4802,7 +4802,7 @@ int player, wantedDirChar;
 	}
 }
 
-/* ---- F14476 ---- */
+/* ============ F14476 (game text 0x14476) ============ */
 /* drone_move_down */
 drmvdn(player)
 int player;
@@ -4813,7 +4813,7 @@ int player;
 		plyjoyz[player] = plydaar[player].dr_joystick = JOYSTICK_DOWN;
 }
 
-/* ---- F144E2 ---- */
+/* ============ F144E2 (game text 0x144e2) ============ */
 /* drone_move_upright */
 drmvupr(player)
 int player;
@@ -4825,7 +4825,7 @@ int player;
 		plyjoyz[player] = plydaar[player].dr_joystick = JOYSTICK_RIGHT|JOYSTICK_UP;
 }
 
-/* ---- F14564 ---- */
+/* ============ F14564 (game text 0x14564) ============ */
 /* drone_move_upleft */
 drmvupl(player)
 int player;
@@ -4837,7 +4837,7 @@ int player;
 		plyjoyz[player] = plydaar[player].dr_joystick = JOYSTICK_LEFT|JOYSTICK_UP;
 }
 
-/* ---- F145E6 ---- */
+/* ============ F145E6 (game text 0x145e6) ============ */
 /* drone_move_up */
 drmvup(player)
 int player;
@@ -4848,7 +4848,7 @@ int player;
 		plyjoyz[player] = plydaar[player].dr_joystick = JOYSTICK_UP;
 }
 
-/* ---- F14652 ---- */
+/* ============ F14652 (game text 0x14652) ============ */
 /* drone_turn_around */
 drturna(player)
 int player;

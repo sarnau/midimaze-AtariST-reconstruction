@@ -14,7 +14,7 @@ calcsnt()				/* calc_sin_table */
 	int y, x;
 
 	for (angle = 0; angle < 256; angle++) {
-		y = -32;		/* PLAYER_MOTION_SPEED */
+		y = -PLAYER_MOTION_SPEED;
 		x = 0;
 		rot2d(&y, &x, -angle);
 		xyspeeu[angle][0] = y;
@@ -73,13 +73,13 @@ int playerNo, joystickData, dronesActiveFlag;
 	direction = plydaar[player].ply_dir;
 	unusedFieldY = (playerY >> 7) | 1;
 	unusedFieldX = (playerX >> 7) | 1;
-	if (joystickData & 4)			/* JOYSTICK_LEFT */
-		direction -= 8;			/* PLAYER_MOTION_ROTATE */
-	else if (joystickData & 8)		/* JOYSTICK_RIGHT */
+	if (joystickData & JOYSTICK_LEFT)
+		direction -= PLAYER_MOTION_ROTATE;
+	else if (joystickData & JOYSTICK_RIGHT)
 		direction += 8;
 	direction &= 255;
 	/* fire a shot */
-	if (joystickData & 16) {		/* JOYSTICK_BUTTON */
+	if (joystickData & JOYSTICK_BUTTON) {
 		if (plydaar[player].ply_reload == 0) {
 			if (player == ownnume)
 				Dosound(sndshoz);
@@ -95,11 +95,11 @@ int playerNo, joystickData, dronesActiveFlag;
 	if (plydaar[player].ply_reload)
 		--plydaar[player].ply_reload;
 	/* movement of the player */
-	if (joystickData & JOYSTICK_UP) {			
+	if (joystickData & JOYSTICK_UP) {
 		speedY = xyspeeu[direction][0];
 		speedX = xyspeeu[direction][1];
 	}
-	else if (joystickData & 2) {		/* JOYSTICK_DOWN */
+	else if (joystickData & JOYSTICK_DOWN) {
 		speedY = -xyspeeu[direction][0];
 		speedX = -xyspeeu[direction][1];
 	}

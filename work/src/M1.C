@@ -670,13 +670,13 @@ int isSolo, useJoystick;
 		for (i = 0; drontv[k] > i; i++) {
 			switch (k) {
 			case 0:
-				plydaar[j].dr_type = DRONE_TARGET;	
+				plydaar[j].dr_type = DRONE_TARGET;
 				break;
 			case 1:
-				plydaar[j].dr_type = DRONE_STANDARD;	
+				plydaar[j].dr_type = DRONE_STANDARD;
 				break;
 			case 2:
-				plydaar[j].dr_type = DRONE_NINJA;	
+				plydaar[j].dr_type = DRONE_NINJA;
 				break;
 			}
 			j++;
@@ -1174,10 +1174,10 @@ mcamkey()			/* midicam_keyboard_shortcuts */
 	int key;
 	int newDisplay2DMapFlag;
 
-	if (Bconstat(CON)) {	/* Bconstat(CON) */
+	if (Bconstat(CON)) {
 		mcamaut = 0;	/* do not automatically switch between players */
 		newDisplay2DMapFlag = 0;	/* map is off if a key was pressed */
-		switch (key = Bconin(CON) & 255) {	/* Bconin(CON) */
+		switch (key = Bconin(CON) & 255) {
 		case '0':
 			ownnume = 9;
 			break;
@@ -1302,10 +1302,10 @@ mcamnxt()			/* midicam_find_next_player */
 
 /* data 0x1cbe8: default positions for the MIDIcam: dY, dX, viewing direction */
 int	mcamstp[4][3] = {	/* midicam_start_setup */
-	{ -1,  0,  96 },	/* PLAYER_DIR_SOUTHEAST */
-	{  0, -1,  32 },	/* PLAYER_DIR_NORTHEAST */
-	{  1,  0, 224 },	/* PLAYER_DIR_NORTHWEST */
-	{  0,  1, 160 },	/* PLAYER_DIR_SOUTHWEST */
+	{ -1,  0, PLAYER_DIR_SOUTHEAST },
+	{  0, -1, PLAYER_DIR_NORTHEAST },
+	{  1,  0, PLAYER_DIR_NORTHWEST },
+	{  0,  1, PLAYER_DIR_SOUTHWEST },
 };
 
 /*
@@ -1714,9 +1714,9 @@ askmous()			/* ask_mouse */
 	mousacc += mousedm;
 	mousedl = mousedm = 0;
 	if (deltaX > 5)
-		joystickData |= 8;	/* JOYSTICK_RIGHT */
+		joystickData |= JOYSTICK_RIGHT;
 	else if (deltaX < -5)
-		joystickData |= 4;	/* JOYSTICK_LEFT */
+		joystickData |= JOYSTICK_LEFT;
 	if (mousehh == -5 || mousehh == -7)	/* right button: stop walking */
 		mousacc = 0;
 	if (mousacc > 100)
@@ -1724,11 +1724,11 @@ askmous()			/* ask_mouse */
 	else if (mousacc < -100)
 		mousacc = -100;
 	if (mousacc > 20)
-		joystickData |= 2;	/* JOYSTICK_DOWN */
+		joystickData |= JOYSTICK_DOWN;
 	else if (mousacc < -20)
-		joystickData |= JOYSTICK_UP;	
+		joystickData |= JOYSTICK_UP;
 	if (mousehh == -5 || mousehh == -6)	/* left button = fire */
-		joystickData |= 16;	/* JOYSTICK_BUTTON */
+		joystickData |= JOYSTICK_BUTTON;
 	return(joystickData);
 }
 

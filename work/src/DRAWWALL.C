@@ -1,18 +1,31 @@
+/*
+ * DRAWWALL.C -- game text 0x18b38..0x197ca
+ *
+ * The 3-D wall pipeline: turn the player's position and viewing direction
+ * into a list of visible, clipped wall segments for DRAW3D.C to rasterise.
+ *
+ * dmcalvm() builds a 9x17 view matrix of cell-unit offsets around the player,
+ * dmsetwl() feeds one maze wall through it, and the objt* group maintains
+ * tablist[], a sorted set of covered x-spans used to drop walls that are
+ * already hidden and to stop early once the view is fully covered.
+ *
+ * The ANSI reconstruction calls this file drawwalls.c; the function names in
+ * the trailing comments are its.
+ */
+
 #include "M1.H"
 
 static int	viewmat[9][17][2];	/* viewmatrix_delta */
 static int	tabsize;		/* table_size */
 static int	tablist[20][2];		/* table_list; [0]=xleft, [1]=xright */
 
-/* ---- F18B38.C ---- */
-/* DRAWWALLS.C - draw_maze_calc_viewmatrix() */
+/* ============ F18B38 (game text 0x18b38) ============ */
 
 /*
  * viewmatrix_delta[depth][width]; home is (7,7).  Holds the distance from
  * home in cell units (MAZE_CELL_SIZE * field); negative values are in front
  * of and left of home.  [..][..][0] = deltaY, [..][..][1] = deltaX.
  */
-
 
 /*
  * Calculate a viewmatrix in cell units based on the sub-positioning of a
@@ -62,8 +75,7 @@ int microY, microX, minYOffset, minXOffset, maxYOffset, maxXOffset, isFlipped, d
 			}
 }
 
-/* ---- F18E16.C ---- */
-/* DRAWWALLS.C - draw_mazes_set_wall() */
+/* ============ F18E16 (game text 0x18e16) ============ */
 
 /*
  * Add a 3D wall to the objecttable.  The wall is given in relative distance
@@ -91,16 +103,14 @@ int y1p, x1p, y2p, x2p, color, leftRightFlag;
 		return(1);		/* wall not drawn */
 }
 
-/* ---- F18F0A.C ---- */
-/* DRAWWALLS.C - objecttable_clear() */
+/* ============ F18F0A (game text 0x18f0a) ============ */
 
 objtclr()				/* objecttable_clear */
 {
 	tabsize = 0;
 }
 
-/* ---- F18F18.C ---- */
-/* DRAWWALLS.C - objecttable_set_wall() */
+/* ============ F18F18 (game text 0x18f18) ============ */
 
 /*
  * Add a wall to the draw list.  This has to be done front-to-back.
@@ -135,8 +145,7 @@ int x1, h1, x2, h2, color, leftRightFlag;
 	return(0);			/* wall will be drawn */
 }
 
-/* ---- F18FE4.C ---- */
-/* DRAWWALLS.C - objecttable_check_if_hidden() */
+/* ============ F18FE4 (game text 0x18fe4) ============ */
 
 objthid(xleft, xright)			/* objecttable_check_if_hidden */
 int xleft, xright;
@@ -164,8 +173,7 @@ int xleft, xright;
 	return(ret);
 }
 
-/* ---- F1909E.C ---- */
-/* DRAWWALLS.C - objecttable_check_view_fully_covered() */
+/* ============ F1909E (game text 0x1909e) ============ */
 
 /*
  * Check if a single object covers the full view, because then we are done.
@@ -177,8 +185,7 @@ objtcov()				/* objecttable_check_view_fully_covered */
 	return(tabsize == 1 && tablist[0][0] == 0 && vshceac + vshalaa == tablist[0][1]);
 }
 
-/* ---- F190DE.C ---- */
-/* DRAWWALLS.C - objecttable_add() */
+/* ============ F190DE (game text 0x190de) ============ */
 
 objtadd(xleft, xright)			/* objecttable_add */
 int xleft, xright;
@@ -207,8 +214,7 @@ int xleft, xright;
 	tablist[xleftIndex][1] = newxright;
 }
 
-/* ---- F191AC.C ---- */
-/* DRAWWALLS.C - objecttable_search() */
+/* ============ F191AC (game text 0x191ac) ============ */
 
 /* Search the (sorted) table_list[] whether x1 is within an existing segment */
 objtsrc(x1, startIndex, pFoundFlag)	/* objecttable_search */
@@ -229,8 +235,7 @@ int *pFoundFlag;
 	return(i);
 }
 
-/* ---- F19224.C ---- */
-/* DRAWWALLS.C - objecttable_shift_table() */
+/* ============ F19224 (game text 0x19224) ============ */
 
 /* Remove (or insert) entries in the table_list[] */
 objtsft(lowerIndex, upperIndex)		/* objecttable_shift_table */
@@ -256,8 +261,7 @@ int lowerIndex, upperIndex;
 	}
 }
 
-/* ---- F19316.C ---- */
-/* DRAWWALLS.C - draw_mazes_wall_intersection() */
+/* ============ F19316 (game text 0x19316) ============ */
 
 /*
  * Calculate the intersection of 2 vectors, used to clip the walls.
@@ -304,8 +308,7 @@ int *py, *px;
 	return(0);
 }
 
-/* ---- F193C4.C ---- */
-/* DRAWWALLS.C - draw_mazes_check_order() */
+/* ============ F193C4 (game text 0x193c4) ============ */
 
 /* Check that y1,x1 < y2,x2 < y3,x3 or y3,x3 > y2,x2 > y1,x1 */
 dmchkor(y1, x1, y2, x2, y3, x3)		/* draw_mazes_check_order */
@@ -318,8 +321,7 @@ int y1, x1, y2, x2, y3, x3;
 	return(yCoordOkFlag && xCoordOkFlag);
 }
 
-/* ---- F19490.C ---- */
-/* DRAWWALLS.C - draw_mazes_clip_wall() */
+/* ============ F19490 (game text 0x19490) ============ */
 
 /*
  * Check if a wall is visible and - if necessary - clip it to the viewport.

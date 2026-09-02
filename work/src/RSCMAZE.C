@@ -37,9 +37,6 @@ char	*alrthdr = "[3][ |Maze file|header boo-boo][OK]";	/* 0x1ebbe */
 char	alrtopn[] = "[3][ |Can't open|\"";	/* data 0x1ebc2 */
 char	alrtok[] = "\"][OK]";			/* data 0x1ebd6 */
 
-/* ---- uninitialised globals (.bss) ---- */
-/* players + one shot per player at once */
-
 /* ============ F1719C (game text 0x1719c) ============ */
 
 rscbdlg(treeIndex)		/* rsc_draw_buttonless_dialog */
@@ -472,12 +469,16 @@ int cellFY, cellFX, flip;
 	objCount = 0;
 	player = getmazd(cellFY, cellFX, flip);
 	while (player != -1) {
-		if (player < 16) {	/* a player */
+		/*
+		 * One maze cell chains both players and their shots: index
+		 * 0..15 is a player, 16..31 is that player's shot.
+		 */
+		if (player < PLAYER_MAX_COUNT) {
 			y = plydaar[player].ply_y;
 			x = plydaar[player].ply_x;
 			nextObject = plydaar[player].ply_plist;
-		} else {		/* a shot */
-			nextObject = player - 16;
+		} else {			/* a shot */
+			nextObject = player - PLAYER_MAX_COUNT;
 			y = plydaar[nextObject].ply_shooty;
 			x = plydaar[nextObject].ply_shootx;
 			nextObject = plydaar[nextObject].ply_slist;
@@ -513,7 +514,7 @@ int cellFY, cellFX, flip;
 		player = objects[objCount].player;
 		distance = objects[objCount].distance;
 		xOffset = objects[objCount].xOffset;
-		if (player < 16) {	/* a player */
+		if (player < PLAYER_MAX_COUNT) {
 			/* never draw our own shape or anything behind us */
 			if (player != ownnume && distance < 0) {
 				if ((size = -4000 / distance) < 1)
@@ -668,25 +669,27 @@ int player;
 	/* find a random direction */
 	dir = _rnd(256) & 248;
 	if (dir < 64)
-		dir = PLAYER_DIR_NORTH;		
+		dir = PLAYER_DIR_NORTH;
 	else if (dir < 128)
-		dir = 64;		/* PLAYER_DIR_EAST */
+		dir = PLAYER_DIR_EAST;
 	else if (dir < 192)
-		dir = 128;		/* PLAYER_DIR_SOUTH */
+		dir = PLAYER_DIR_SOUTH;
 	else
-		dir = 192;		/* PLAYER_DIR_WEST */
+		dir = PLAYER_DIR_WEST;
 	plydaar[player].ply_dir = dir;
 	/* setup the drone variables */
-	if (plydaar[player].dr_type == 107 || plydaar[player].dr_type == 108 || plydaar[player].dr_type == 114) {
+	if (plydaar[player].dr_type == DRONE_NINJA
+	    || plydaar[player].dr_type == DRONE_STANDARD
+	    || plydaar[player].dr_type == DRONE_TARGET) {
 		switch (plydaar[player].dr_type) {
-		case DRONE_NINJA:		
+		case DRONE_NINJA:
 			plydaar[player].dr_dir[0] = 0;
 			plydaar[player].dr_fieldIndex = 0;
 			plydaar[player].dr_fieldResetTimer = 0;
-		case DRONE_STANDARD:		
+		case DRONE_STANDARD:
 			plydaar[player].dr_targetLocked = 0;
 			plydaar[player].dr_isInactive = 0;
-		case DRONE_TARGET:		
+		case DRONE_TARGET:
 			plydaar[player].dr_rotateCounter = 0;
 			plydaar[player].dr_upRotationCounter = 0;
 			plydaar[player].dr_joystick = 0;
