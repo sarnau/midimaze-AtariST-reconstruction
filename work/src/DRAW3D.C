@@ -148,6 +148,13 @@ int x1, h1, x2, h2, color;
 		blfbxbd(x1, 50 - h1, x2, h1 + 50, color);
 	else
 		blfbxcl(x1, 50 - h1, x2, h1 + 50, color);
+	/*
+	 * A horizontal wall has h2 == h1, so this divides by zero.  The 68000
+	 * traps it, but TOS's handler just returns, leaving the quotient
+	 * undefined -- harmless in practice, which is why the original never
+	 * guarded it.  Any port to a machine that faults on integer division
+	 * by zero needs an `if (h2 == h1) return;` here.
+	 */
 	/* slope of the diagonal, multiplied by 16 for 4 bits of "fraction" */
 	slope = ((x2 - x1) << 4) / (h2 - h1);
 	endX = (x1 << 4) + (slope >> 1) + 8;

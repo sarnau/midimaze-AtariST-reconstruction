@@ -905,6 +905,16 @@ midsndn()			/* midi_send_playernames */
 			/* store and echo the name of player #i, zero terminated */
 			name = (char *) rsctev[rscplyn[i]].ob_spec;
 			j = 0;
+			/*
+			 * BUG: the timeout check and the name byte share one
+			 * signed char.  getmidi() signals a timeout with a
+			 * negative return, but so does any name character above
+			 * 127 -- an umlaut or any other 8-bit ASCII -- so naming
+			 * yourself "Jörg" aborts the whole ring's name exchange.
+			 * The fix is to take getmidi()'s result in an int, test
+			 * that, and only then store the byte.  Reproduced as
+			 * shipped.
+			 */
 			do {
 				name[(long) j] = getmidi(20);
 				if (name[(long) j] < 0)

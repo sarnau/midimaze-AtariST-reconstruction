@@ -439,13 +439,22 @@ cvl_lop:
 *
 * decompress_image_to_screen(bytesW, screenPtrW)
 *
-* Expand a column-run compressed picture.  Header: skip a word (the image word
-* count), then a word giving the byte count of the control stream that follows;
-* half of it is the outer loop counter.  The control stream is byte pairs:
-*   run  - number of pixel words to store down the current column
-*   skip - number of rows to step forward before the next run
-* The destination is written column-wise (a2 += 160 per row) and wraps back to
-* the top of the next column after 200 rows.
+* Expand a compressed title screen.  The trick is that it runs DOWN the screen,
+* not across: in a 320x200x4 picture a plane word usually resembles the word
+* below it more than the one beside it, so vertical runs are longer.  The
+* screen is assumed to be erased first, which is what lets a skip emit nothing.
+*
+* File layout (all big-endian):
+*	WORD	number of words of image data (not used here)
+*	WORD	number of bytes in the control table; half of that is the
+*		outer loop counter, since each entry is a byte PAIR
+*	control table, repeated:
+*		BYTE	run   - pixel words to store down the current column
+*		BYTE	skip  - rows to step over before the next run
+*	image data: WORDs, consumed in order by the runs
+*
+* The destination advances a2 by 160 per row (one full 4-plane line) and wraps
+* back to the top of the next column after 200 rows.
 *
 _decompi:
 	move.l	4(sp),a0		| bytesW

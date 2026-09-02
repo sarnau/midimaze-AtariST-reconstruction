@@ -135,7 +135,17 @@ int playerNo, joystickData, dronesActiveFlag;
 							oldDiffX = plydaar[objectID].ply_x - plydaar[player].ply_x;
 							if (oldDiffX < 0)
 								oldDiffX = -oldDiffX;
-							/* allow to touch, but not to intersect */
+							/*
+							 * Allow players to touch, but not to intersect.
+							 *
+							 * BUG: this test is not stable.  Pushing a player
+							 * out of the overlap can shove him into a
+							 * neighbouring field, and if that field is a
+							 * closed box he gets teleported elsewhere by the
+							 * emergency check at the end of this function.  A
+							 * player who did not move at all can be pushed
+							 * away by one who did.
+							 */
 							if (oldDiffY < 96)
 								speedX -= speedX < 0 ? -(96 - distanceX) : 96 - distanceX;
 							else if (oldDiffX < 96)
@@ -222,7 +232,12 @@ int playerNo, joystickData, dronesActiveFlag;
 	plydaar[player].ply_y = playerY;
 	plydaar[player].ply_x = playerX;
 	plydaar[player].ply_dir = direction;
-	/* emergency check: did the player end up in a closed box? */
+	/*
+	 * Emergency check: did the player end up inside a closed box?  If so,
+	 * hunt for a new spot in the maze.  Reaching this is itself a symptom
+	 * of the collision bug above -- legitimate movement cannot put a player
+	 * inside a wall.
+	 */
 	playerY >>= 7;
 	playerY |= 1;
 	playerX >>= 7;

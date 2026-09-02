@@ -258,6 +258,14 @@ char	sndtab2[18] = {		/* the hit */
 /* ================================================================== */
 /* LOWMEM.C */
 
+/*
+ * BUG (the infamous MIDI-ring timeout).  This reads only the LOW 16 BITS of
+ * the VBL clock, from 0x464, where the full 32-bit counter is at 0x462.  Every
+ * time the low word wraps -- once every 65536 VBLs, about 18 minutes at 60 Hz
+ * -- a timeout comparison in getmidi() sees the clock run backwards and fires
+ * early, dropping the MIDI ring for no reason.  Reading the long at 0x462
+ * would fix it.  Reproduced as shipped.
+ */
 sub_rdvb()			/* sub_read_vbclock (runs in supervisor mode) */
 {
 	vbclkret = *((int *) 0x464);
@@ -561,7 +569,18 @@ dispatc()			/* dispatch */
 /* ================================================================== */
 /* ENDSHAPE.C */
 
-/* data 0x1ca7c: the tongue shown to the loser (4 words x 9 rows in b/w) */
+/* data 0x1ca7c: the tongue shown to the loser (2 words x 9 rows, b/w)
+   X_______________ _X______________
+   XXX____________X XX______________
+   XXXXXXXX_XXXXXXX XX______________
+   XXXXXXXX_XXXXXXX X_______________
+   _XXXXXXXXXXXXXXX ________________
+   __XXXXXXXXXXXXXX ________________
+   ___XXXXXXXXXXXX_ ________________
+   ____XXXXXXXXX___ ________________
+   ______XXXXX_____ ________________
+   NOTE: the hand-drawn art in the reference tree (endshape.c) drops one
+   pixel in rows 3 and 8; the rows above are decoded from the binary. */
 char	shape1[] = {
 	0x80, 0x00, 0x40, 0x00, 0xe0, 0x01, 0xc0, 0x00,
 	0xff, 0x7f, 0xc0, 0x00, 0xff, 0x7f, 0x80, 0x00,
@@ -573,7 +592,13 @@ char	shape1[] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-/* data 0x1cac4: the eyelashes of the winner's blink */
+/* data 0x1cac4: the eyelashes of the winner's blink (1 word x 6 rows)
+   X_____________X_
+   XX___________XX_
+   _XX_________XX__
+   X_XXXXXXXXXXX_X_
+   __X_X_X_X_X_X___
+   ____X_X_X_X_____ */
 char	shape2[] = {
 	0x80, 0x02, 0xc0, 0x06, 0x60, 0x0c, 0xbf, 0xfa,
 	0x2a, 0xa8, 0x0a, 0xa0, 0x00, 0x00, 0x00, 0x00,
@@ -1447,11 +1472,21 @@ long	smbimg[30] = {		/* smileybuster_img */
 	0xc018c000, 0xc070c000, 0xc0e0c000, 0xc1c0c000, 0xc380c000,
 	0x63018000, 0x7e038000, 0x3c0f0000, 0x0ffc0000, 0x03f00000,
 };
-/* data 0x1cc78: small ball for the notes board (1 word x 5, room for 2 x 5) */
+/* data 0x1cc78: small ball for the notes board (1 word x 5, room for 2 x 5)
+   _XXX____________
+   XXXXX___________
+   XXXXX___________
+   XXXXX___________
+   _XXX____________ */
 int	msmimg[10] = {		/* mapsmily_img */
 	0x7000, 0xf800, 0xf800, 0xf800, 0x7000,
 };
-/* data 0x1cc8c: minimal face for the notes board */
+/* data 0x1cc8c: minimal face for the notes board (1 word x 5)
+   ________________
+   _X_X____________
+   ________________
+   _XXX____________
+   ________________ */
 int	msfimg[10] = {		/* mapsmilyface_img */
 	0x0000, 0x5000, 0x0000, 0x7000,
 };
