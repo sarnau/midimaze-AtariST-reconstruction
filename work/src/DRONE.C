@@ -306,6 +306,13 @@ int humanPlayers;
 				/* add all players as potential human enemies */
 				for (team0Index = 0; humanSoloPlayerList[team0Index] != -1; team0Index++)
 					plydaar[playerIndex].dr_humanEnemies[(long) team0Index] = humanSoloPlayerList[team0Index];
+			/*
+			 * LATENT BUG: this sits OUTSIDE the `if` above, so for a
+			 * DRONE_TARGET -- which never gets a list -- the
+			 * terminator lands at whatever index the previous
+			 * drone's fill loop left in team0Index.  Harmless: those
+			 * drones never fire.  See BUGS.md #9.
+			 */
 			/* set the end of the enemy list */
 			plydaar[playerIndex].dr_humanEnemies[(long) team0Index] = -1;
 			/* Share the players out as targets to all drones by picking one and
@@ -394,6 +401,13 @@ int player;
 					target_player = plydaar[player].dr_currentTarget;
 				} else {
 					/* look for a new current target */
+					/*
+					 * LATENT BUG: the test indexes plydaar[] by
+					 * POSITION in the list while the assignment
+					 * below takes the list's VALUE.  Equivalent
+					 * only because the solo setup fills the list
+					 * as [j] = j.  See BUGS.md #8.
+					 */
 					for (i = 0; plydaar[player].dr_humanEnemies[(long) i] != -1; i++) {
 						if (plydaar[i].ply_lives > 0
 						    && plydaar[i].dr_type != DRONE_NINJA
@@ -1507,6 +1521,13 @@ int player;
 
 	/* The target is either the player that shot this standard drone (only
 	 * humans will be a target) or the current target. */
+	/*
+	 * BUG: this should be &&, not ||.  As written the condition can never
+	 * be false -- dr_type cannot equal both constants -- so the guard
+	 * collapses to just ply_hitflag and a drone that shot this drone
+	 * becomes its target, which is exactly what the comment above rules
+	 * out.  See BUGS.md #5.
+	 */
 	if (plydaar[player].ply_hitflag && (plydaar[plydaar[player].ply_gunman].dr_type != DRONE_NINJA ||
 					    plydaar[plydaar[player].ply_gunman].dr_type != DRONE_STANDARD))
 		target_player = plydaar[player].ply_gunman;

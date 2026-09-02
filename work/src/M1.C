@@ -19,6 +19,7 @@
  */
 #include "OSBIND.H"
 #include "VDIBIND.H"
+#include "GEMDEFS.H"		/* M_OFF/M_ON for graf_mouse() */
 #include "RSTEST.H"
 /*
  * The 1985 VDIBIND.H predates the virtual-workstation and raster-op bindings,
@@ -307,7 +308,7 @@ main()
 	int i, j;
 
 	appl_init();
-	graf_mouse(256, 0L);
+	graf_mouse(M_OFF, 0L);
 	handll = graf_handle(&junko, &junko, &junko, &junko);
 	for (i = 0; i < 10; i++)
 		work_in[i] = 1;

@@ -59,6 +59,7 @@ produces `hd/MM.PRG`, byte-for-byte identical to the shipped `MIDIMAZE.PRG`
     runner.s          source of lib/AUTO/RUNNER.PRG (via mkprg.py)
 
 ## Documents
+    BUGS.md            defects in the ORIGINAL game, reproduced not fixed
     COMPILER-PATCHES.md  every toolchain change and why (verified complete)
     CONVENTIONS.md       asm-shape -> C-source decoder used to write the source
     ASSEMBLY.md          module/data/bss reconstruction method and results
