@@ -54,7 +54,7 @@ Established link map (from work/libmap.py, byte-exact vs ATARI_DK libs):
   0x1bfc2 GEMLIB:lmul.o  end 0x1c016
   0x1c016 the SECOND game asm module -- it comes AFTER the
           libraries, so it is listed last on the link line.
-Final step: link, then diff vs work/MIDIMAZE_ORIG.PRG.
+Final step: link, then diff vs work/../MIDIMAZE.PRG.
 NOTE: MIDIMAZE.PRG is NOT packed — it is a plain GEM executable (text 116570
 starting with APSTART, data 10810, bss 191358, 5036 relocations, no packer
 signature). An earlier note claiming it was "Arc's PFX 1.13P" packed was wrong
@@ -111,11 +111,12 @@ For each candidate module:
 This is self-checking, so a wrong candidate boundary simply fails to verify.
 
 TODO: extend objcmp.py with a --data mode (parse the .O's data segment and its
-reloc words, mask them, diff against data.bin at a given offset).
+reloc words, mask them, diff against the game data segment at an offset).
 
 ## Tooling ready for phase 2
 `python3 objcmp.py <obj> <hexaddr> --data` diffs an object's DATA segment
-against data.bin (relocs masked), the counterpart of the default text mode.
+against the game data segment (relocs masked), the counterpart of the
+default text mode.
 `python3 derive_modules.py` prints candidate module boundaries from the data
 layout (candidates only - see the char-array caveat above).
 
@@ -159,7 +160,7 @@ function after unifying.
 
 ## MILESTONE 2026-09-02: the full link reproduces the game's code region
 `./link.sh` builds all 113 modules, links them with ALN + the devkit libraries,
-and diffs against MIDIMAZE_ORIG.PRG. Result:
+and diffs against ../MIDIMAZE.PRG. Result:
 
     linked: text=116570   game: text=116570      <- EXACT match on text size
     text bytes differing OUTSIDE relocated longwords: 627
@@ -226,7 +227,7 @@ Note 0x1f108 `bwfillp` and 0x1f154 `colsetc` immediately follow the bmask block
 and ARE already defined in C, so the bmask tables almost certainly belong to
 the SAME module as those two.
 => The module owning 0x1f108/0x1f154 should also define the four bmask tables
-   (initialised, real bytes from data.bin) plus mult160/mult80/scroffa (bss).
+   (initialised, real bytes from the data segment) plus mult160/mult80/scroffa (bss).
 CORRECTION-OF-THE-CORRECTION (2026-09-02): the ORIGINAL note was right and my
 "they are C data" correction was WRONG. Proven by building it: PLOT.S defines
 _bmask_d/_bmaskdn/_bmaskup/_bmasksb + the 19 dither patterns + _bwfillp ->
@@ -543,15 +544,18 @@ TIP: `aln -m` prints a full LOAD MAP (all TEXT/DATA/BSS symbols with addresses).
 That is how the member order — and our whole bss layout — was recovered.
 
 ## DONE: BYTE-IDENTICAL (2026-09-02)
-`./link68.sh` now produces a `hd/MM.PRG` that is byte-for-byte MIDIMAZE_ORIG.PRG
+`./link68.sh` now produces a `hd/MM.PRG` that is byte-for-byte ../MIDIMAZE.PRG
 (132496 bytes, sha256 77d321b2…6fd19; `cmp` reports no differences).
 
-    ./verify_all.sh   13 modules byte-exact, 0 diffs, 114730 bytes of text
+    ./verify_all.sh   14 modules byte-exact, 0 diffs, 114730 bytes of text
     ./linkcheck.py    clean
-    ./bsscheck.py     text/data/bss exact, 5036/5036 relocation values match,
-                      WHOLE-FILE differing bytes: 0   *** BYTE-IDENTICAL ***
-    ./bsspredict.py --target   120 commons, 0 wrong (predicts the layout
-                      offline, from the objects alone — no 3-minute link)
+    ./link68.sh       text/data/bss exact, 5036/5036 relocation values match,
+                      then `cmp build/MM.PRG ../MIDIMAZE.PRG` — no differences
+
+(The bss layout was originally confirmed by two throw-away tools, bsscheck.py
+and bsspredict.py — an offline model of the allocator described below.  Both
+were removed once the link itself proved byte-identical; recover them from git
+history if that model is ever needed again.)
 
 The last piece was LINK68's common-allocation rule, read out of LINK68.PRG:
 commons live in a 32-bucket CHAINED HASH TABLE (base 0x61e2, 8 bytes/bucket),
@@ -563,8 +567,10 @@ and the whole block placed AFTER every module's own `.bss` section (a C
 file-scope `static`, as opposed to a `.comm`). So the bss layout is a function
 of the original variable NAMES and DECLARATION ORDER — neither of which is in
 the binary, and neither of which appears in the output, so both could simply be
-CHOSEN to reproduce the original addresses. `work/bss_target.txt` is the
-specification (recovered from every relocation value in the original);
+CHOSEN to reproduce the original addresses. The specification was the address
+of every bss common, recovered from every relocation value in the original and
+kept in a `bss_target.txt` (removed with the analysis scaffolding — it is in
+git history, and the linked binary now embodies it);
 `src/BSS.NOTES` has the full derivation, the 11 statics, the size corrections,
 the VDI parameter block discovery that closed the last 26 relocations, and the
 one real source bug (a reversed chained assignment in DRONE.C) it exposed.

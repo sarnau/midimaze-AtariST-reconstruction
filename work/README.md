@@ -45,15 +45,18 @@ produces `hd/MM.PRG`, byte-for-byte identical to the shipped `MIDIMAZE.PRG`
                       7-char collisions, split globals, .globl without a
                       definition) — catches what verify_all cannot
     link68.sh         full link with the 1985 chain, then diff vs the original
-    bsscheck.py       whole-file distance; warns if the link is stale
-    bsspredict.py     offline model of LINK68's bss allocator
     objcmp.py O ADDR [--data]   masked text/data diff of one object
-    fdis.py A [B]     annotated disassembly of the game text
+    mkprg.py          wraps runner.s into lib/AUTO/RUNNER.PRG (the AUTO-folder
+                      batch runner that drives LINK68/RELMOD inside Hatari)
 
-## Reference data (do not delete — every check depends on it)
-    MIDIMAZE_ORIG.PRG  copy of the shipped binary, the diff target
-    text.bin data.bin relocs.json funcs.json   segments + relocations
-    bss_order.json bss_target.txt              derived bss layout
+## Reference data (do not delete — the build depends on it)
+    ../MIDIMAZE.PRG   the shipped binary: the one and only diff target.
+                      objcmp.py slices its text/data segments out of the PRG
+                      header at run time, so there is no second copy to go
+                      stale.
+    modules.txt       module -> load address; the build order and the
+                      per-module addresses every check compares against
+    runner.s          source of lib/AUTO/RUNNER.PRG (via mkprg.py)
 
 ## Documents
     COMPILER-PATCHES.md  every toolchain change and why (verified complete)

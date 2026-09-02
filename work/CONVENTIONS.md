@@ -4,8 +4,10 @@ GOAL: for each game function produce K&R C that compiles BYTE-IDENTICAL
 (relocations masked) to the original, using `./vfunc.sh <SRC.C> <hexoff>`.
 
 ## Workflow per function
-1. `python3 fdis.py <start> [<end>]` — annotated disassembly. `; T:0x...`/`D:`/`B:`
-   marks relocated longwords (text/data/bss targets).
+1. Disassemble the target range from the original.  (This was done with a
+   throw-away `fdis.py` that annotated relocated longwords as `; T:0x…`/`D:`/`B:`
+   for text/data/bss targets; it was removed once the source was complete —
+   recover it from git history if you ever need to re-derive a function.)
 2. Write `src/<NAME>.C` containing ONLY the target function(s) plus needed
    declarations (globals as shown below, extern funcs implicitly int).
 3. `./vfunc.sh <NAME>.C <hexoff>` compiles natively and diffs. Iterate to 0 diffs.
@@ -66,9 +68,10 @@ GOAL: for each game function produce K&R C that compiles BYTE-IDENTICAL
 - `(long)buf + 255` folds into reloc addend `#255+_buf`.
 - Word global = `int`; long global = `long`; `move.b` implies char.
 - moveq only for value in [-128,127] (as68 does this; write natural C).
-- **fdis.py PRINTS THE (d8,An,Xn) DISPLACEMENT IN HEX** (`a0@(18,d1:l)` = offset
-  0x18 = 24!), while the (d16,An) form `a0@(122)` is DECIMAL. Always re-read the
-  raw extension word for indexed struct/array member offsets.
+- **Beware mixed radix in 68k disassembly listings**: the (d8,An,Xn) form often
+  prints its displacement in HEX (`a0@(18,d1:l)` = offset 0x18 = 24!) while the
+  (d16,An) form `a0@(122)` is DECIMAL. Always re-read the raw extension word for
+  indexed struct/array member offsets.
 - `auto + register` (e.g. `f17706(i + gx, ...)`, i a local, gx a `register int`)
   stays in SOURCE order: `move.w i,-(sp); move.w gx,d0; add.w d0,(sp)`. Requires
   c168 patch #12 (canon.c harder()); write the operands in game order.

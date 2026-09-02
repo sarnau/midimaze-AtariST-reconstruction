@@ -58,7 +58,7 @@ def load(p):
             if bb==1: off+=254
             else: off+=bb; R.append(off)
     return text,data,R,(t,da,b)
-at,ad,ar,ah=load('build/MM.PRG'); gt,gd,gr,gh=load('MIDIMAZE_ORIG.PRG')
+at,ad,ar,ah=load('build/MM.PRG'); gt,gd,gr,gh=load('../MIDIMAZE.PRG')
 print(f'linked: text={ah[0]} data={ah[1]} bss={ah[2]}')
 print(f'game  : text={gh[0]} data={gh[1]} bss={gh[2]}')
 m=bytearray(len(gt))

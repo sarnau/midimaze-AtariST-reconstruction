@@ -8,7 +8,23 @@ Reloc types (one reloc word per text word):
 Words carrying relocated values (types 1,2,3,4,6 and the pair flagged by 5)
 are masked in BOTH buffers before comparison.
 """
-import struct, sys
+import os, struct, sys
+
+GAME = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                    '..', 'MIDIMAZE.PRG')
+
+
+def load_game():
+    """Text and data segments of the original, sliced out of the PRG.
+
+    Kept derived rather than stored: a checked-in copy of either segment can go
+    stale against the binary every check is really about.
+    """
+    d = open(GAME, 'rb').read()
+    magic, tlen, dlen = struct.unpack('>HLL', d[:10])
+    assert magic == 0x601a, hex(magic)
+    return d[28:28 + tlen], d[28 + tlen:28 + tlen + dlen]
+
 
 def load_obj(path):
     d = open(path, 'rb').read()
@@ -45,10 +61,10 @@ def mask_from_reloc(reloc):
         i += 1
     return bytes(mask)
 
-def compare(obj_path, game_text_path, game_off, verbose=True):
+def compare(obj_path, game_off, verbose=True):
     text, reloc = load_obj(obj_path)
     mask = mask_from_reloc(reloc)
-    game = open(game_text_path, 'rb').read()
+    game, _ = load_game()
     ref = game[game_off:game_off+len(text)]
     diffs = []
     for i in range(len(text)):
@@ -70,15 +86,14 @@ def compare(obj_path, game_text_path, game_off, verbose=True):
             print(f'  @{a:#06x} mine={text[a:b+1].hex()} game={ref[a:b+1].hex()}')
     return len(diffs), len(text)
 
-def compare_data(obj_path, game_data_path, game_off, verbose=True):
+def compare_data(obj_path, game_off, verbose=True):
     """Diff an object's DATA segment against the game data segment.
     game_off is an absolute image address (>= 0x1c75a); it is converted to an
-    offset into data.bin. Relocated longwords are masked in both buffers."""
-    TEXT_LEN = 116570
+    offset into the data segment. Relocated longwords are masked in both."""
     data, reloc = load_obj_data(obj_path)
     mask = mask_from_reloc(reloc)
-    game = open(game_data_path, 'rb').read()
-    base = game_off - TEXT_LEN if game_off >= TEXT_LEN else game_off
+    gtext, game = load_game()
+    base = game_off - len(gtext) if game_off >= len(gtext) else game_off
     ref = game[base:base+len(data)]
     diffs = [i for i in range(len(data))
              if not (i < len(mask) and mask[i])
@@ -98,11 +113,9 @@ def compare_data(obj_path, game_data_path, game_off, verbose=True):
 
 
 if __name__ == '__main__':
-    import os
-    d = os.path.dirname(os.path.abspath(__file__))
     args = [a for a in sys.argv[1:] if a != '--data']
     obj, off = args[0], int(args[1], 16)
     if '--data' in sys.argv:
-        compare_data(obj, os.path.join(d, 'data.bin'), off)
+        compare_data(obj, off)
     else:
-        compare(obj, os.path.join(d, 'text.bin'), off)
+        compare(obj, off)

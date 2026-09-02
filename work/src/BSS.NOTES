@@ -2,14 +2,13 @@ BSS.NOTES - how the .bss layout was made byte-exact (2026-09-02)
 ================================================================
 
 RESULT
-    hd/MM.PRG is now BYTE-IDENTICAL to MIDIMAZE_ORIG.PRG.
-        cmp hd/MM.PRG MIDIMAZE_ORIG.PRG    -> no differences
+    build/MM.PRG is now BYTE-IDENTICAL to the original.
+        cmp build/MM.PRG ../MIDIMAZE.PRG    -> no differences
         sha256 77d321b2a3cf6161cea6c5bcebf58776e46dece1577de5d302fe1a803ce6fd19
-        ./bsscheck.py   text/data/bss all exact, 5036/5036 relocation values
-                        match, 0 differing bytes in the whole file
-        ./verify_all.sh 13 modules, 0 diffs, 114730 bytes of text
+        ./verify_all.sh 14 modules, 0 diffs, 114730 bytes of text
         ./linkcheck.py  clean
-        ./bsspredict.py --target   120 commons, 0 wrong (offline, no link)
+        ./link68.sh     text/data/bss all exact, 5036/5036 relocation values
+                        match, 0 differing bytes in the whole file
 
 
 1. LINK68's ALLOCATION RULE (reverse-engineered from hd/LINK68.PRG)
@@ -79,9 +78,10 @@ addresses below are offsets into LINK68.PRG's text segment.
     `.comm`, i.e. a common.  That distinction is what decides which of
     the two regions a variable lands in.
 
-Verification: work/bsspredict.py implements exactly this and reproduces
-the linked layout of every one of the 120 commons, and the bss size,
-without linking.
+Verification: a throw-away work/bsspredict.py implemented exactly this and
+reproduced the linked layout of every one of the 120 commons, and the bss
+size, without linking.  It was removed once the link itself came out
+byte-identical; recover it from git history if this model is needed again.
 
 
 2. WHAT THIS MEANT FOR THE RECONSTRUCTION
@@ -91,8 +91,9 @@ NAMES (through the hash) and of the ORIGINAL DECLARATION ORDER.  Neither
 survives in the binary - but neither appears in the output either, so we
 are free to CHOOSE names and declaration order that reproduce the
 original's addresses.  The game's own addresses, recovered from every
-relocation value in MIDIMAZE_ORIG.PRG, are the specification
-(work/bss_target.txt).
+relocation value in ../MIDIMAZE.PRG, are the specification.  They were
+kept in a work/bss_target.txt while this was being derived; that file went
+with the rest of the analysis scaffolding and is in git history.
 
 Three things were changed in the sources:
 
@@ -233,4 +234,7 @@ byte-identity:
 The first three genuinely run past their own common and into whatever LINK68
 placed next in the same hash bucket.  Reproduce, don't repair.
 
-Re-check with:  python3 symdump.py --sizes
+These six were found by comparing each M1.H declaration against the size of
+the matching common in build/obj/M1/M.O (the symbol table stores a common's
+size in its value field).  The tool that did it, symdump.py, was removed with
+the rest of the analysis scaffolding -- it is in git history.

@@ -165,7 +165,8 @@ REBUILT revision, not the bytes in our binary:
   game embedded copy   : 219 objects, 14 trees (OBJECT array data 0x1cfba,
                          219*24 = 5256 bytes, ending exactly at trindex 0x1e442)
 Even the first 8 OBJECTs differ in 5 bytes. So for the DATA segment, the
-resource must be reproduced from the GAME IMAGE (work/data.bin), never from
+resource must be reproduced from the GAME IMAGE (the original's data
+segment, which objcmp.py --data diffs against), never from
 rstest.rsc. Use `rstest.h` only for readable tree/object index #defines.
 `rstest.h`'s index #defines are only PARTLY usable. **CORRECTED 2026-09-02** —
 I earlier claimed they "match exactly"; they do NOT, and an agent caught it:
