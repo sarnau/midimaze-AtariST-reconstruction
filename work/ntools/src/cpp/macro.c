@@ -830,6 +830,16 @@ PP(int nd;)
 	cstkptr = &cstack[0];
 	install("Newlabel", NEWLABEL);
 	install("Label", LABEL);
+	/*
+	 * PATCH: predefine __ALCYON__, the way the real Alcyon C compiler does.
+	 * This file's own main.c guards Alcyon-specific inline asm with
+	 * `#ifdef __ALCYON__`, which only works if the compiler defines it, and
+	 * resource-editor exports select their Alcyon spelling from it (ORCS's
+	 * .RSH picks `#define C_UNION(x) x` there -- without it C_UNION expands
+	 * to a cast, which Alcyon cannot evaluate in a static initializer).
+	 * dinstall(name, NULL) gives the usual value of 1.
+	 */
+	dinstall("__ALCYON__", (const char *)0);
 	while (--nd >= 0)
 		dinstall(defs[nd].ptr, defs[nd].value);
 	while (getaline(source))

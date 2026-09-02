@@ -187,6 +187,30 @@ so the game used a revision that had this entry and later lost it.
 
 ---
 
+### 12. `cpp/macro.c` — predefine `__ALCYON__` (byte-neutral)
+
+`install("Newlabel", ...)` / `install("Label", ...)` were the preprocessor's
+only built-in defines, so `__ALCYON__` was undefined. The real compiler does
+define it: cp68's OWN `main.c` guards its Alcyon inline assembly with
+`#ifdef __ALCYON__`, which can only work if the compiler predefines it.
+
+Added `dinstall("__ALCYON__", (const char *)0)` beside the other built-ins
+(a NULL definition means the usual value 1).
+
+Why it matters here: resource-editor exports pick their compiler-specific
+spelling from it. ORCS's `.RSH` chooses
+
+    #ifdef __ALCYON__
+    #  define C_UNION(x) x
+
+and otherwise falls back to `#define C_UNION(x) (_LONG_PTR)(x)` — a CAST,
+which Alcyon cannot evaluate inside a static initializer ("illegal structure
+operation" on every OBJECT row). With the define in place `src/RSTEST.RSH`
+compiles as the editor emitted it.
+
+Byte-neutral: it only adds a preprocessor symbol. Verified by rebuilding all
+14 modules after the change.
+
 ## D. `SSIZE` 8 -> 32 — identifier length (byte-neutral, deliberate)
 
 `cpp/preproc.h`, `parser/icode.h`, `cgen/icode.h`.

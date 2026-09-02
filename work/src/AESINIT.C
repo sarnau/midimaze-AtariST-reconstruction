@@ -25,6 +25,17 @@ extern	int	vro_cpyfm();		/* missing from the 1985 VDIBIND.H */
 #include "TOSDEFS.H"
 #include "M1.H"
 
+/*
+ * The RSC editor's export is written against PORTAB.H's types, but PORTAB.H
+ * also #defines DEFAULT as `int`, which collides with the AES object flag
+ * DEFAULT (OBDEFS.H) that this module uses -- so define just the three types
+ * it needs.  C_UNION resolves itself: the export picks `#define C_UNION(x) x`
+ * under __ALCYON__, which cp68 predefines.
+ */
+#define BYTE	char
+#define WORD	int
+#define LONG	long
+
 #include "RSTEST.RSH"		/* the compiled-in GEM resource */
 
 int	mazldfl = 0;		/* maze_loaded_flag, data 0x1e48c */
@@ -65,29 +76,29 @@ initaes()			/* init_aes_window */
 	int	obj;
 	int	index;
 
-	rs_obj[6].ob_x--;	/* fix the position of the Atari menu title box */
+	rs_object[6].ob_x--;	/* fix the position of the Atari menu title box */
 	index = 0;
-	rsctref = rs_obj;	/* unused */
+	rsctref = rs_object;	/* unused */
 	/* fix the whole resource tree */
 	for (obj = 0; obj < 219; obj++) {
-		rsrc_obfix(rs_obj, obj);
-		if (rs_obj[obj].ob_type == 32		/* G_TITLE */
-		    || rs_obj[obj].ob_type == 28	/* G_STRING */
-		    || rs_obj[obj].ob_type == 26)	/* G_BUTTON */
-			rs_obj[obj].ob_spec = (long) rs_strs[index++];
-		else if (rs_obj[obj].ob_type == 30)	/* G_FBOXTEXT */
+		rsrc_obfix(rs_object, obj);
+		if (rs_object[obj].ob_type == 32		/* G_TITLE */
+		    || rs_object[obj].ob_type == 28	/* G_STRING */
+		    || rs_object[obj].ob_type == 26)	/* G_BUTTON */
+			rs_object[obj].ob_spec = (long) rs_strings[index++];
+		else if (rs_object[obj].ob_type == 30)	/* G_FBOXTEXT */
 			index += 3;	/* that is set up further down */
 	}
 	/* generate an address table for all used trees */
 	for (obj = 0; obj < 14; obj++)
-		rscoa[obj] = &rs_obj[rs_trin[obj]];
+		rscoa[obj] = &rs_object[rs_trindex[obj]];
 	/* the background of the play dialog is transparent */
 	rscoa[RSCTREE_PLAY_DIALOG]->ob_type = G_IBOX;
 	/* set up the TEDINFO for the set-name dialog */
-	rscoa[RSCTREE_SET_NAME][SET_NAME_PLAYER].ob_spec = (long) &rs_tedi;
-	rs_tedi.te_ptext = rs_strs[rs_tedi.te_ptext];
-	rs_tedi.te_ptmplt = rs_strs[rs_tedi.te_ptmplt];
-	rs_tedi.te_pvalid = rs_strs[rs_tedi.te_pvalid];
+	rscoa[RSCTREE_SET_NAME][SET_NAME_PLAYER].ob_spec = (long) rs_tedinfo;
+	rs_tedinfo[0].te_ptext = rs_strings[rs_tedinfo[0].te_ptext];
+	rs_tedinfo[0].te_ptmplt = rs_strings[rs_tedinfo[0].te_ptmplt];
+	rs_tedinfo[0].te_pvalid = rs_strings[rs_tedinfo[0].te_pvalid];
 	/* show the menu bar */
 	menu_bar(rscoa[RSCTREE_MENU], 1);
 	/* copy from logbase to Physbase() to restore the background in a redraw */
@@ -842,7 +853,7 @@ int isSolo;
 	int	i, spare, fo_cx, fo_cy, fo_cw, fo_ch;
 
 	plynmst = (char *) rsctev[rscplyn[ownnume]].ob_spec;
-	strcpsd(plynmst, rs_tedi.te_ptext);
+	strcpsd(plynmst, rs_tedinfo[0].te_ptext);
 	/* if the name is not set, put in a placeholder "Player# xx" */
 	if (*plynmst == '(' || *plynmst == '-') {
 		strcpsd(drtypbr[4], plynmst);
@@ -865,7 +876,7 @@ int isSolo;
 	if (ownnume == 0)
 		graf_mouse(M_ON, 0L);
 	/* update the name in the team dialog (which holds the player names) */
-	strcpsd(rs_tedi.te_ptext, plynmst);
+	strcpsd(rs_tedinfo[0].te_ptext, plynmst);
 	if (isSolo == 0) {
 		/* in ring mode wait for all players to be done (no timeout!) */
 		for (i = 0; i < machoaa; i++) {

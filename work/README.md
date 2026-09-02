@@ -78,10 +78,14 @@ produces `hd/MM.PRG`, byte-for-byte identical to the shipped `MIDIMAZE.PRG`
                    the other modules only reference them).  Pulls in PLAYER.H
                    and the two DK headers below.
     src/PLAYER.H   struct PLAYER_DATA, plydaar[] and the game constants
-    src/RSTEST.RSH the compiled-in GEM resource (rs_strs, rs_tedi, rs_obj,
-                   rs_trin, rs_frstr, rs_name) as the RSC editor exports it.
-                   #included by AESINIT.C -- it must land in that module's
-                   data segment, at that position, or the layout moves.
+    src/RSTEST.RSH the compiled-in GEM resource, exactly as the RSC editor
+                   exports it: rs_strings, rs_frstr, rs_bitblk, rs_frimg,
+                   rs_iconblk, rs_tedinfo, rs_object, rs_trindex, rs_imdope,
+                   pname.  #included by AESINIT.C -- it must land in that
+                   module's data segment, at that position, or the layout
+                   moves.  Needs BYTE/WORD/LONG (defined at the include site,
+                   not via PORTAB.H, whose DEFAULT collides with the AES
+                   object flag) and __ALCYON__, which cp68 predefines.
     src/RSTEST.H   symbolic indices into it, following the editor's rstest.h
     src/PLOT.H     the tables PLOT.S exports to C  (bwfillp, scroffa)
     src/ASM2.H     the table ASM2.S exports to C   (colsetc)
