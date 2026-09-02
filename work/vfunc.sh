@@ -9,7 +9,7 @@ BASE=$(basename "$SRC" .C)
 rm -rf build/obj/$BASE
 mkdir -p build/obj/$BASE
 cp "src/$SRC" build/obj/$BASE/M.C
-cp src/*.H build/obj/$BASE/ 2>/dev/null || true   # game headers
+cp src/*.H src/*.HRD build/obj/$BASE/ 2>/dev/null || true   # game headers
 cp include/*.H build/obj/$BASE/ 2>/dev/null || true   # Atari DK system headers
 cd build/obj/$BASE
 $NT/cp68 M.C M.I
