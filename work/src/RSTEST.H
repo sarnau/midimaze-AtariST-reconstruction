@@ -4,7 +4,6 @@
  * created by ORCS 2.18
  */
 
-
 /*
  * Number of Strings:        92
  * Number of Bitblks:        0
@@ -20,28 +19,6 @@
  * Number of Images:         0
  * Total file size:          6280
  */
-
-/*
- * RSTEST.H -- symbolic indices into the compiled-in GEM resource.
- *
- * This IS the RSC editor's index export for RSTEST.RSC -- the same file kept
- * beside the resource in ../../RSC -- with the corrections below.  The data
- * these indices address lives in RSTEST.RSH, which AESINIT.C includes.
- *
- * Tree numbers index rscoa[] (and rs_trin[]); object numbers are TREE-RELATIVE
- * -- what you subscript a tree pointer with: rscoa[8][10], rsctev[101],
- * rscsb[2].
- *
- * Every constant below was checked against the resource actually linked into
- * the shipped binary, by matching the object's (ob_next, ob_head, ob_tail,
- * ob_type) at that index and, for string objects, resolving the string the
- * fix-up loop in initrsc() assigns to it.  Two corrections against the export
- * that first supplied these names -- it described a LATER revision of the
- * resource -- are marked below.
- */
-
-#ifndef RSTEST_H
-#define RSTEST_H
 
 #ifdef RSC_NAME
 #undef RSC_NAME
@@ -82,13 +59,8 @@
 #define MAZE_LOAD                         16 /* STRING in tree RSCTREE_MENU */
 #define MAZE_RESET_SCORE                  17 /* STRING in tree RSCTREE_MENU */
 #define MAZE_PLAY                         19 /* STRING in tree RSCTREE_MENU */
-/*
- * CORRECTED.  The export that first carried these names had SET_NAMES=20 and
- * QUIT=22; in the shipped resource item 20's string is " Quit" and item 22's
- * is " Names...".  The later revision swapped the two menu entries.
- */
-#define MAZE_QUIT                         20 /* " Quit" */
-#define MAZE_SET_NAMES                    22 /* " Names..." */
+#define MAZE_QUIT                         20 /* STRING in tree RSCTREE_MENU */
+#define MAZE_SET_NAMES                    22 /* STRING in tree RSCTREE_MENU */
 
 #define RSCTREE_SLAVE                      1 /* free form */
 
@@ -238,6 +210,4 @@
 extern _WORD rstest_rsc_load(_WORD wchar, _WORD hchar);
 extern _WORD rstest_rsc_gaddr(_WORD type, _WORD idx, void *gaddr);
 extern _WORD rstest_rsc_free(void);
-#endif
-
 #endif
