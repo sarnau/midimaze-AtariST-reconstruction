@@ -17,6 +17,7 @@
 #define M1_H
 
 #include "PLAYER.H"
+#include "GAME.H"
 #include "OBDEFS.H"		/* OBJECT, TEDINFO + G_*, SELECTED, ... */
 #include "GEMDEFS.H"		/* FDB, MFORM + MU_*, WF_*, ARROW, ... */
 

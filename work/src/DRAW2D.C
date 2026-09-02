@@ -7,19 +7,11 @@
  * segment shows a gap over 0x3bc2..0x147a8 (see ASSEMBLY.md).
  */
 
-
-
 #include "M1.H"
 #include "PLOT.H"
 #include "ASM2.H"
 
 /* colour indices */
-#define COLOR_BLACK_INDEX	0
-#define COLOR_MAGNESIUM_INDEX	2
-#define COLOR_STEEL_INDEX	7
-
-#define MAZE_FIELD_WALL		1	/* marks a wall field */
-#define MAZE_FIELD_SHIFT	7	/* 1<<7 == MAZE_CELL_SIZE/2 */
 
 /*
  * BORDER_WIDTH is 3; in hi-res everything is drawn at double size:

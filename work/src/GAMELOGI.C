@@ -71,8 +71,8 @@ int playerNo, joystickData, dronesActiveFlag;
 	playerY = plydaar[player].ply_y;
 	playerX = plydaar[player].ply_x;
 	direction = plydaar[player].ply_dir;
-	unusedFieldY = (playerY >> 7) | 1;
-	unusedFieldX = (playerX >> 7) | 1;
+	unusedFieldY = (playerY >> MAZE_FIELD_SHIFT) | 1;
+	unusedFieldX = (playerX >> MAZE_FIELD_SHIFT) | 1;
 	if (joystickData & JOYSTICK_LEFT)
 		direction -= PLAYER_MOTION_ROTATE;
 	else if (joystickData & JOYSTICK_RIGHT)
@@ -110,8 +110,8 @@ int playerNo, joystickData, dronesActiveFlag;
 	playerY = plydaar[player].ply_y + speedY;
 	playerX = plydaar[player].ply_x + speedX;
 	/* current field of the player, used to find the walls around him */
-	newFieldY = (playerY >> 7) | 1;
-	newFieldX = (playerX >> 7) | 1;
+	newFieldY = (playerY >> MAZE_FIELD_SHIFT) | 1;
+	newFieldX = (playerX >> MAZE_FIELD_SHIFT) | 1;
 	bumpOfWalls = 1;
 	/* check all objects around us */
 	for (yOffset = -2; yOffset <= 2; yOffset += 2)
@@ -166,8 +166,8 @@ int playerNo, joystickData, dronesActiveFlag;
 			}
 		}
 	/* new field of the player, used to find the walls around him */
-	newFieldY = (playerY >> 7) | 1;
-	newFieldX = (playerX >> 7) | 1;
+	newFieldY = (playerY >> MAZE_FIELD_SHIFT) | 1;
+	newFieldX = (playerX >> MAZE_FIELD_SHIFT) | 1;
 	cellYfract = playerY & 255;
 	cellXfract = playerX & 255;
 	/* is the player potentially too close to a wall? */
@@ -276,8 +276,8 @@ int playerNo;
 	shotX = plydaar[player].ply_shootx;
 	shotDirection = plydaar[player].ply_shootr;
 	/* current field of the shot, used to find the walls around it */
-	shotYField = (shotY >> 7) | 1;
-	shotXField = (shotX >> 7) | 1;
+	shotYField = (shotY >> MAZE_FIELD_SHIFT) | 1;
+	shotXField = (shotX >> MAZE_FIELD_SHIFT) | 1;
 	/* the movement is calculated 3x: a shot is 3x faster than a player */
 	for (zCoord = 0; zCoord < 3; zCoord++) {
 		shotY += xyspeeu[shotDirection][0];
@@ -285,8 +285,8 @@ int playerNo;
 		saveShotYField = shotYField;
 		saveShotXField = shotXField;
 		/* calculate the (potentially) new field */
-		shotYField = (shotY >> 7) | 1;
-		shotXField = (shotX >> 7) | 1;
+		shotYField = (shotY >> MAZE_FIELD_SHIFT) | 1;
+		shotXField = (shotX >> MAZE_FIELD_SHIFT) | 1;
 		/* field changed and the field between them is a wall? */
 		if ((shotYField != saveShotYField || shotXField != saveShotXField)
 		    && getmazd((saveShotYField + shotYField) >> 1, (saveShotXField + shotXField) >> 1, 0) == 1) {
@@ -325,10 +325,10 @@ int playerNo;
 										plydaar[objectID].ply_refresh = reviver;
 										++plydaar[player].ply_score;
 										if (teamflj) {
-											if (++tmscoru[plydaar[player].ply_team] == 10)
+											if (++tmscoru[plydaar[player].ply_team] == GAME_WIN_SCORE)
 												nowinag = 0;	/* winner found! */
 										}
-										else if (plydaar[player].ply_score == 10)
+										else if (plydaar[player].ply_score == GAME_WIN_SCORE)
 											nowinag = 0;	/* winner found! */
 									}
 									plydaar[player].ply_looser = objectID;

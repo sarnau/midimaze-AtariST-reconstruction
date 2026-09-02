@@ -30,6 +30,7 @@ extern	int	v_opnvwk();
 extern	int	v_clsvwk();
 #include "TOSDEFS.H"
 #include "PLAYER.H"
+#include "GAME.H"
 #include "PLOT.H"
 #include "ASM2.H"
 
@@ -558,7 +559,7 @@ dispatc()			/* dispatch */
 			while (Bconstat(MIDI))
 				Bconin(MIDI) & 255;
 			Bconout(MIDI, 0);
-			ownnume = getmidi(20);
+			ownnume = getmidi(MIDI_DEFAULT_TIMEOUT);
 			cmd = (ownnume != 0);
 			break;
 		case 4:
@@ -728,11 +729,11 @@ int isSolo, useJoystick;
 			/* the master generates a 16-bit random number, which is
 			   shared with all players as a common seed */
 			Bconout(MIDI, Random());
-			rndseex = getmidi(20);
+			rndseex = getmidi(MIDI_DEFAULT_TIMEOUT);
 			if (rndseex < 0)
 				return(-1);
 			Bconout(MIDI, Random());
-			tempVar = getmidi(20);
+			tempVar = getmidi(MIDI_DEFAULT_TIMEOUT);
 			if (tempVar < 0)
 				return(-1);
 			rndseex = (rndseex << 8) + tempVar;
@@ -742,11 +743,11 @@ int isSolo, useJoystick;
 		}
 	} else {
 		/* a slave receives the random generator seed from the master */
-		rndseex = getmidi(20);
+		rndseex = getmidi(MIDI_DEFAULT_TIMEOUT);
 		if (rndseex < 0)
 			return(-1);
 		Bconout(MIDI, rndseex);
-		tempVar = getmidi(20);
+		tempVar = getmidi(MIDI_DEFAULT_TIMEOUT);
 		if (tempVar < 0)
 			return(-1);
 		Bconout(MIDI, tempVar);
@@ -997,7 +998,7 @@ int isSolo, useJoystick;
 			/* forward all MIDI bytes through our MIDIcam machine */
 			i = mcamplc;
 			do {
-				plyjoyz[i] = getmidi(20);
+				plyjoyz[i] = getmidi(MIDI_DEFAULT_TIMEOUT);
 				if (plyjoyz[i] < 0)
 					return(-1);
 				Bconout(MIDI, plyjoyz[i]);
@@ -1022,7 +1023,7 @@ int isSolo, useJoystick;
 		/* reset the "player got hit" flags */
 		for (i = 0; i < plydrcu; i++)
 			plydaar[i].ply_hitflag = 0;
-		if (plyjoyz[0] == 130) {		/* MIDI_TERMINATE_GAME */
+		if (plyjoyz[0] == MIDI_TERMINATE_GAME) {
 			Setcolor(0, 0);		/* reset background color */
 			if (usrmci == 0 && ownnume == 0) {
 				/* the master/solo player wants to quit */
@@ -1044,7 +1045,7 @@ int isSolo, useJoystick;
 						goto resume;
 				/* send continue or terminate to all slaves */
 				Bconout(MIDI, i == 1 ? 132 : 130);
-				i = getmidi(20);
+				i = getmidi(MIDI_DEFAULT_TIMEOUT);
 				if (i < 0)
 					return(-1);
 			} else {
@@ -1091,7 +1092,8 @@ resume:
 		xbios(37);
 	/* play the win/lost animation */
 	for (i = 0; i < plydrcu; i++)
-		if ((teamflj ? tmscoru[plydaar[i].ply_team] : plydaar[i].ply_score) == 10) {
+		if ((teamflj ? tmscoru[plydaar[i].ply_team] : plydaar[i].ply_score)
+		    == GAME_WIN_SCORE) {
 			for (j = 0; j < 29; j++) {
 				if (scrreza) {
 					blfbxbw(0, 0, 319, 201, 1);
@@ -1375,11 +1377,11 @@ posmcam()			/* position_midicam_users */
 			/* check the field in that direction; if it is a wall, the
 			   camera is moved closer to it for a better view */
 			if (getmazd(mcamstp[randDir][0] + fieldY, mcamstp[randDir][1] + fieldX, 0) == 1) {
-				plydaar[midicam].ply_y = (fieldY << 7) + mcamstp[randDir][0] * 120;
-				plydaar[midicam].ply_x = (fieldX << 7) + mcamstp[randDir][1] * 120;
+				plydaar[midicam].ply_y = (fieldY << MAZE_FIELD_SHIFT) + mcamstp[randDir][0] * 120;
+				plydaar[midicam].ply_x = (fieldX << MAZE_FIELD_SHIFT) + mcamstp[randDir][1] * 120;
 				plydaar[midicam].ply_dir = mcamstp[randDir][2];
 				/* avoid a dead MIDIcam (it can't be killed anyway) */
-				plydaar[midicam].ply_lives = 3;
+				plydaar[midicam].ply_lives = PLAYER_MAX_LIVES;
 				notdone = 0;
 			}
 		}

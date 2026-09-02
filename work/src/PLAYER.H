@@ -22,7 +22,8 @@
 #define DRONE_STANDARD	'l'		/* #108 Plain Dumb */
 #define DRONE_NINJA	'k'		/* #107 Not so Dumb */
 
-#define PLAYER_MAX_TEAMS	4
+#define PLAYER_MAX_TEAMS	4	/* the team dialog is hard-coded for 4 */
+#define PLAYER_MAX_LIVES	3
 #define PLAYER_MOTION_SPEED	32	/* pixels per step, forward */
 #define PLAYER_MOTION_ROTATE	8	/* direction units per step */
 

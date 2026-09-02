@@ -149,14 +149,14 @@ char *pathname, *filename;
 	/* read over the CR/LF (a MAZ file is an Atari ST text file) */
 	Fread(fhandle, 1L, &tmp);
 	Fread(fhandle, 1L, &tmp);
-	for (fieldY = 0; fieldY <= 63; fieldY++) {
+	for (fieldY = 0; fieldY <= MAZE_MAX_SIZE - 1; fieldY++) {
 		/* one line of the MAZ (+3 for the final 'X' and the CR/LF) */
 		if (fieldY <= mazesab)
 			if (Fread(fhandle, (long) mazesab + 3, lineBuf) != (long) mazesab + 3) {
 				form_alert(1, alrtrd);
 				return(-2);
 			}
-		for (fieldX = 0; fieldX <= 63; fieldX++) {
+		for (fieldX = 0; fieldX <= MAZE_MAX_SIZE - 1; fieldX++) {
 			if (fieldY <= mazesab && fieldX <= mazesab) {
 				/* odd coordinates must be an empty space '.', else the maze is defect */
 				if ((fieldY & 1) && (fieldX & 1) && lineBuf[fieldX] != '.')
@@ -215,7 +215,8 @@ int fieldY, fieldX, flipped;
 	 * The area outside of the maze returns 1x1 boxes.  These boxes make it
 	 * easy to detect illegal fields, in case a player ends up on one.
 	 */
-	if (fieldY < 0 || fieldY > 63 || fieldX < 0 || fieldX > 63)
+	if (fieldY < 0 || fieldY > MAZE_MAX_SIZE - 1
+	    || fieldX < 0 || fieldX > MAZE_MAX_SIZE - 1)
 		return((fieldY & fieldX & 1) ? -1 : 1);
 	else
 		return(flipped == 0 ? mazedx[(fieldY << 6) + (long) fieldX]
@@ -227,7 +228,8 @@ int fieldY, fieldX, flipped;
 setmazd(fieldY, fieldX, val)	/* set_maze_data */
 int fieldY, fieldX, val;
 {
-	if (fieldY >= 0 && fieldY <= 63 && fieldX >= 0 && fieldX <= 63)
+	if (fieldY >= 0 && fieldY <= MAZE_MAX_SIZE - 1
+	    && fieldX >= 0 && fieldX <= MAZE_MAX_SIZE - 1)
 		mazedx[(fieldY << 6) + (long) fieldX] = val;
 }
 
@@ -264,8 +266,8 @@ int newObjectIndex, y, x;
 {
 	int	fieldY, fieldX, microY, microX, mazaFieldData, nextObject;
 
-	fieldY = (y >> 7) | 1;
-	fieldX = (x >> 7) | 1;
+	fieldY = (y >> MAZE_FIELD_SHIFT) | 1;
+	fieldX = (x >> MAZE_FIELD_SHIFT) | 1;
 	microY = y & 255;		/* computed, but never used */
 	microX = x & 255;		/* computed, but never used */
 	mazaFieldData = getmazd(fieldY, fieldX, 0);
@@ -320,8 +322,8 @@ int leftRightFlag;		/* 0/1 */
 
 	objtclr();		/* objecttable_clear() */
 	clrdrwl();		/* clear_draw_list() */
-	_fieldY = (y >> 7) | 1;
-	_fieldX = (x >> 7) | 1;
+	_fieldY = (y >> MAZE_FIELD_SHIFT) | 1;
+	_fieldX = (x >> MAZE_FIELD_SHIFT) | 1;
 	if (flip == 0) {
 		fieldY = _fieldY;
 		fieldX = _fieldX;
@@ -573,8 +575,8 @@ int playerCount, isDrone;
 
 	plydrcu = nowinag = playerCount;
 	/* remove all objects from the maze */
-	for (i = 1; i <= 63; i += 2)
-		for (j = 1; j <= 63; j += 2)
+	for (i = 1; i <= MAZE_MAX_SIZE - 1; i += 2)
+		for (j = 1; j <= MAZE_MAX_SIZE - 1; j += 2)
 			setmazd(i, j, -1);
 	objkanz = 0;			/* no objects in any cell */
 	/* remove all lives */
@@ -585,7 +587,7 @@ int playerCount, isDrone;
 		if (huntpos(i) == 0)
 			return(0);	/* maze too small for all players */
 		/* defaults for the start of the game */
-		plydaar[i].ply_lives = 3;
+		plydaar[i].ply_lives = PLAYER_MAX_LIVES;
 		plydaar[i].ply_refresh = 0;
 		plydaar[i].ply_shoot = 0;
 		plydaar[i].ply_reload = 0;
@@ -636,8 +638,8 @@ int player;
 				wallCount++;
 			if (wallCount != 4) {	/* not surrounded by walls */
 				noValidPositionFound = 0;	/* found one! */
-				plydaar[player].ply_y = fieldY << 7;
-				plydaar[player].ply_x = fieldX << 7;
+				plydaar[player].ply_y = fieldY << MAZE_FIELD_SHIFT;
+				plydaar[player].ply_x = fieldX << MAZE_FIELD_SHIFT;
 				/*
 				 * Minimum distance to the next player/drone:
 				 * 5 full fields at try 0, down to 0 after 20 tries.

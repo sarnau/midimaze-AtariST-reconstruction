@@ -175,9 +175,9 @@ int isSolo;
 	ownnume = 0;
 	usrmci = 0;
 	/* defaults for the preferences */
-	reloadp = 10;			/* TIME_RELOAD_FAST */
-	regenth = 100;			/* TIME_REGEN_FAST */
-	reviver = 50;			/* TIME_REVIVE_FAST */
+	reloadp = TIME_RELOAD_FAST;
+	regenth = TIME_REGEN_FAST;
+	reviver = TIME_REVIVE_FAST;
 	revivf = 2;
 	teamflj = 0;
 	drontv[0] = drontv[1] = drontv[2] = 0;	/* no drones */
@@ -226,10 +226,10 @@ int isSolo;
 				input_device = 1;	/* INPUT_JOYSTICK */
 				form_alert(1, "[1][ |Joystick control|  selected.][OK]");
 			} else if (key_code == 2067) {	/* ALT-R */
-				returnCode = 3;		/* DISPATCH_AUTOMATIC */
+				returnCode = DISPATCH_AUTOMATIC;
 				dontExitLoop = 0;
 			} else if (key_code == 2079) {	/* ALT-S */
-				returnCode = 1;		/* DISPATCH_SLAVE */
+				returnCode = DISPATCH_SLAVE;
 				dontExitLoop = 0;
 			}
 		} else {	/* MU_MESAG: only 2 types were asked for */
@@ -246,8 +246,8 @@ int isSolo;
 							/* remove all pending MIDI bytes */
 							while (Bconstat(MIDI))
 								Bconin(MIDI) & 255;
-							Bconout(MIDI, 133);	/* MIDI_ABOUT */
-							getmidi(20);
+							Bconout(MIDI, MIDI_ABOUT);
+							getmidi(MIDI_DEFAULT_TIMEOUT);
 						}
 						savpscr(1);	/* save_part_of_screen_for_dialog() */
 						graf_mouse(M_OFF, 0L);
@@ -296,8 +296,8 @@ int isSolo;
 						if (isSolo == 0) {
 							while (Bconstat(MIDI))
 								Bconin(MIDI) & 255;
-							Bconout(MIDI, 129);	/* MIDI_RESET_SCORE */
-							getmidi(20);
+							Bconout(MIDI, MIDI_RESET_SCORE);
+							getmidi(MIDI_DEFAULT_TIMEOUT);
 						}
 						for (i = 0; i < 16; i++)
 							scortv[i] = 0;
@@ -310,17 +310,17 @@ int isSolo;
 						if (isSolo == 0) {
 							while (Bconstat(MIDI))
 								Bconin(MIDI) & 255;
-							Bconout(MIDI, 134);	/* MIDI_NAME_DIALOG */
-							if ((midiByte = getmidi(20)) < 0) {
+							Bconout(MIDI, MIDI_NAME_DIALOG);
+							if ((midiByte = getmidi(MIDI_DEFAULT_TIMEOUT)) < 0) {
 ringerr:
 								form_alert(1, "[1][ |MIDI ring|boo-boo][Oh no!]");
 								break;
 							}
 							Bconout(MIDI, 1);
-							if ((midiByte = getmidi(20)) < 0)
+							if ((midiByte = getmidi(MIDI_DEFAULT_TIMEOUT)) < 0)
 								goto ringerr;
 							Bconout(MIDI, machoaa = midiByte);
-							if (getmidi(20) < 0)
+							if (getmidi(MIDI_DEFAULT_TIMEOUT) < 0)
 								goto ringerr;
 							if (machoaa > 16) {
 								form_alert(1, "[3][ |Too many|machines|on-line!][Oops]");
@@ -341,20 +341,20 @@ play:
 							while (Bconstat(MIDI))
 								Bconin(MIDI) & 255;
 							/* count the machines online */
-							Bconout(MIDI, 128);	/* MIDI_COUNT_PLAYERS */
-							if ((midiByte = getmidi(20)) < 0) {
+							Bconout(MIDI, MIDI_COUNT_PLAYERS);
+							if ((midiByte = getmidi(MIDI_DEFAULT_TIMEOUT)) < 0) {
 midierr:
 								form_alert(1, "[1][ |MIDI ring|boo-boo][Oh no!]");
 								break;
 							}
 							/* we are the first machine, everybody increments it */
 							Bconout(MIDI, 1);
-							if ((midiByte = getmidi(20)) < 0)
+							if ((midiByte = getmidi(MIDI_DEFAULT_TIMEOUT)) < 0)
 								goto midierr;
 							/* echo the final number to everybody */
 							Bconout(MIDI, machoaa = midiByte);
 							/* ...and ignore it when it comes back */
-							if (getmidi(20) < 0)
+							if (getmidi(MIDI_DEFAULT_TIMEOUT) < 0)
 								goto midierr;
 							if (machoaa > 16) {
 								form_alert(1, "[3][ |Too many|machines|on-line!][Oops]");
@@ -368,8 +368,8 @@ midierr:
 						graf_mouse(M_OFF, 0L);
 						redrwbg(windhab);
 						if (isSolo == 0) {
-							Bconout(MIDI, 128);
-							if ((midiByte = getmidi(20)) < 0)
+							Bconout(MIDI, MIDI_COUNT_PLAYERS);
+							if ((midiByte = getmidi(MIDI_DEFAULT_TIMEOUT)) < 0)
 								goto midierr;
 						}
 						if (prefReturnCode < 0) {
@@ -377,8 +377,8 @@ midierr:
 							break;
 						}
 						if (isSolo == 0) {
-							Bconout(MIDI, 132);	/* MIDI_START_GAME */
-							if (getmidi(20) < 0)
+							Bconout(MIDI, MIDI_START_GAME);
+							if (getmidi(MIDI_DEFAULT_TIMEOUT) < 0)
 								goto midierr;
 						}
 						if (isSolo == 0)
@@ -419,7 +419,7 @@ midierr:
 						midiByte = form_alert(2, "[2][ |Do you really|wanna quit?][Yeah|Nah]");
 						if (midiByte != 1)
 							break;
-						returnCode = -1;	/* DISPATCH_QUIT */
+						returnCode = DISPATCH_QUIT;
 						dontExitLoop = 0;
 						break;
 					default:
@@ -505,7 +505,7 @@ OBJECT *tree;
 	int	i, j;
 
 	/* set the buttons for the revive time (Fast/Slow) */
-	if (reviver == 50) {		/* TIME_REVIVE_FAST */
+	if (reviver == TIME_REVIVE_FAST) {
 		i = REVIVE_FAST;
 		j = REVIVE_SLOW;
 	} else {
@@ -537,7 +537,7 @@ int *droneCountPtr;
 	((char *) tree[45].ob_spec)[1] = machoaa % 10 + '0';
 	((char *) tree[45].ob_spec)[10] = machoaa == 1 ? ' ' : 's';
 	/* set the buttons for the reload time (Fast/Slow) */
-	if (reloadp == 10) {		/* TIME_RELOAD_FAST */
+	if (reloadp == TIME_RELOAD_FAST) {
 		i = RELOAD_FAST;
 		j = RELOAD_SLOW;
 	} else {
@@ -547,7 +547,7 @@ int *droneCountPtr;
 	tree[i].ob_state |= SELECTED;
 	tree[j].ob_state &= ~1;
 	/* set the buttons for the regen time (Fast/Slow) */
-	if (regenth == 100) {		/* TIME_REGEN_FAST */
+	if (regenth == TIME_REGEN_FAST) {
 		i = REGEN_FAST;
 		j = REGEN_SLOW;
 	} else {
@@ -737,19 +737,19 @@ int isMidicamFlag;
 					redrwbg(windhab);
 					rscbdlg(RSCTREE_JOYSTICK_CTRL);
 				} else if (key_code == 2064) {	/* ALT-Q */
-					returnCode = -1;	/* DISPATCH_QUIT */
+					returnCode = DISPATCH_QUIT;
 					dontExitLoop = 0;
 					break;
 				} else if (key_code == 2067) {	/* ALT-R */
-					returnCode = 3;		/* DISPATCH_AUTOMATIC */
+					returnCode = DISPATCH_AUTOMATIC;
 					dontExitLoop = 0;
 					break;
 				} else if (key_code == 2079) {	/* ALT-S */
-					returnCode = 2;		/* DISPATCH_SOLO */
+					returnCode = DISPATCH_SOLO;
 					dontExitLoop = 0;
 					break;
 				} else if (key_code == 2094) {	/* ALT-C */
-					returnCode = 4;		/* DISPATCH_MIDICAM */
+					returnCode = DISPATCH_MIDICAM;
 					dontExitLoop = 0;
 					break;
 				}
@@ -776,7 +776,7 @@ int isMidicamFlag;
 			updnote(teamflj ? 4 : plydrcu);	/* update_notes_score() */
 			Setscreen(scrpts[1], scrpts[1], -1);
 		} else if (midiByte == 128) {		/* MIDI_COUNT_PLAYERS */
-			if ((midiByte = getmidi(20)) < 0)
+			if ((midiByte = getmidi(MIDI_DEFAULT_TIMEOUT)) < 0)
 				continue;
 			if (usrmci) {
 				Bconout(MIDI, midiByte);
@@ -785,11 +785,11 @@ int isMidicamFlag;
 				/* store our own number, send a new one on */
 				Bconout(MIDI, (ownnume = midiByte) + 1);
 			}
-			if ((midiByte = getmidi(20)) < 0)
+			if ((midiByte = getmidi(MIDI_DEFAULT_TIMEOUT)) < 0)
 				continue;
 			Bconout(MIDI, machoaa = midiByte);
 			Bconin(MIDI) & 255;		/* ignore the byte */
-			Bconout(MIDI, 128);
+			Bconout(MIDI, MIDI_COUNT_PLAYERS);
 		} else if (midiByte == 132) {		/* MIDI_START_GAME */
 			if (rcvdats() < 0)
 				continue;
@@ -820,7 +820,7 @@ int isMidicamFlag;
 			updnote(teamflj ? 4 : plydrcu);
 			Setscreen(scrpts[1], scrpts[1], -1);
 		} else if (midiByte == 134) {		/* MIDI_NAME_DIALOG */
-			if ((midiByte = getmidi(20)) < 0)
+			if ((midiByte = getmidi(MIDI_DEFAULT_TIMEOUT)) < 0)
 				continue;
 			if (usrmci) {
 				Bconout(MIDI, midiByte);
@@ -828,7 +828,7 @@ int isMidicamFlag;
 			} else {
 				Bconout(MIDI, (ownnume = midiByte) + 1);
 			}
-			if ((midiByte = getmidi(20)) < 0)
+			if ((midiByte = getmidi(MIDI_DEFAULT_TIMEOUT)) < 0)
 				continue;
 			Bconout(MIDI, machoaa = midiByte);
 			if (usrmci) {
@@ -916,7 +916,7 @@ midsndn()			/* midi_send_playernames */
 			 * shipped.
 			 */
 			do {
-				name[(long) j] = getmidi(20);
+				name[(long) j] = getmidi(MIDI_DEFAULT_TIMEOUT);
 				if (name[(long) j] < 0)
 					return(-1);
 				Bconout(MIDI, name[(long) j]);
@@ -940,7 +940,7 @@ midsndn()			/* midi_send_playernames */
 			name = (char *) rsctev[rscplyn[i]].ob_spec;
 			j = 0;
 			do {
-				name[(long) j] = getmidi(20);
+				name[(long) j] = getmidi(MIDI_DEFAULT_TIMEOUT);
 				if (name[(long) j] < 0)
 					return(-1);
 			} while (name[(long) j++]);
@@ -993,8 +993,8 @@ snddats()			/* send_datas */
 	while (Bconstat(MIDI))
 		Bconin(MIDI) & 255;
 	/* package start */
-	Bconout(MIDI, 131);	/* MIDI_SEND_DATA */
-	midiByte = getmidi(20);
+	Bconout(MIDI, MIDI_SEND_DATA);
+	midiByte = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (midiByte < 0)
 		return(-1);
 	if (midiByte != 131)
@@ -1003,37 +1003,37 @@ snddats()			/* send_datas */
 	midsndn();		/* midi_send_playernames() */
 	/* size of the maze */
 	Bconout(MIDI, mazesab);
-	mazesab = getmidi(20);
+	mazesab = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (mazesab < 0)
 		return(-1);
 	/* several preferences */
 	Bconout(MIDI, reloadp);
-	reloadp = getmidi(20);
+	reloadp = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (reloadp < 0)
 		return(-1);
 	Bconout(MIDI, regenth);
-	regenth = getmidi(20);
+	regenth = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (regenth < 0)
 		return(-1);
 	Bconout(MIDI, reviver);
-	reviver = getmidi(20);
+	reviver = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (reviver < 0)
 		return(-1);
 	Bconout(MIDI, revivf);
-	revivf = getmidi(20);
+	revivf = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (revivf < 0)
 		return(-1);
 	/* number of drones per type */
 	Bconout(MIDI, drontv[0]);
-	midiByte = getmidi(20);
+	midiByte = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (midiByte < 0)
 		return(-1);
 	Bconout(MIDI, drontv[1]);
-	midiByte = getmidi(20);
+	midiByte = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (midiByte < 0)
 		return(-1);
 	Bconout(MIDI, drontv[2]);
-	midiByte = getmidi(20);
+	midiByte = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (midiByte < 0)
 		return(-1);
 	/*
@@ -1044,12 +1044,12 @@ snddats()			/* send_datas */
 	for (i = 0; i < mazeSizeInBytes; i++) {
 		Bconout(MIDI, mazedx[i]);
 		if (i >= 50)
-			midiByte = getmidi(20);
+			midiByte = getmidi(MIDI_DEFAULT_TIMEOUT);
 		if (midiByte < 0)
 			return(-1);
 	}
 	for (i = 0; i < 50; i++)
-		midiByte = getmidi(20);
+		midiByte = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (midiByte < 0)
 		return(-1);
 	/* team configuration */
@@ -1057,11 +1057,11 @@ snddats()			/* send_datas */
 	for (i = 0; i < 16; i++)
 		Bconout(MIDI, plydaar[i].ply_team);
 	for (i = 0; i <= 16; i++)
-		midiByte = getmidi(20);
+		midiByte = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (midiByte < 0)
 		return(-1);
 	Bconout(MIDI, frndfy);
-	frndfy = getmidi(20);
+	frndfy = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (frndfy < 0)
 		return(-1);
 	return(0);
@@ -1076,70 +1076,70 @@ rcvdats()			/* receive_datas */
 	int	midiByte;
 
 	/* expect a package start */
-	midiByte = getmidi(20);
+	midiByte = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (midiByte < 0)
 		return(-1);
 	if (midiByte != 131)		/* MIDI_SEND_DATA */
 		return(-1);
-	Bconout(MIDI, 131);
+	Bconout(MIDI, MIDI_SEND_DATA);
 	/* forward the player names */
 	midsndn();			/* midi_send_playernames() */
 	/* the maze size */
-	mazesab = getmidi(20);
+	mazesab = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (mazesab < 0)
 		return(-1);
 	Bconout(MIDI, mazesab);
 	/* several preferences */
-	reloadp = getmidi(20);
+	reloadp = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (reloadp < 0)
 		return(-1);
 	Bconout(MIDI, reloadp);
-	regenth = getmidi(20);
+	regenth = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (regenth < 0)
 		return(-1);
 	Bconout(MIDI, regenth);
-	reviver = getmidi(20);
+	reviver = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (reviver < 0)
 		return(-1);
 	Bconout(MIDI, reviver);
-	revivf = getmidi(20);
+	revivf = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (revivf < 0)
 		return(-1);
 	Bconout(MIDI, revivf);
 	/* number of drones per type */
-	drontv[0] = getmidi(20);
+	drontv[0] = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (drontv[0] < 0)
 		return(-1);
 	Bconout(MIDI, drontv[0]);
-	drontv[1] = getmidi(20);
+	drontv[1] = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (drontv[1] < 0)
 		return(-1);
 	Bconout(MIDI, drontv[1]);
-	drontv[2] = getmidi(20);
+	drontv[2] = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (drontv[2] < 0)
 		return(-1);
 	Bconout(MIDI, drontv[2]);
 	/* transmit all maze bytes */
 	mazeSizeInBytes = 4096;
 	for (i = 0; i < mazeSizeInBytes; i++) {
-		midiByte = getmidi(20);
+		midiByte = getmidi(MIDI_DEFAULT_TIMEOUT);
 		if (midiByte < 0)
 			return(-1);
 		Bconout(MIDI, midiByte);
 		mazedx[i] = midiByte;
 	}
 	/* team configuration */
-	teamflj = getmidi(20);
+	teamflj = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (teamflj < 0)
 		return(-1);
 	Bconout(MIDI, teamflj);
 	for (i = 0; i < 16; i++) {
-		plydaar[i].ply_team = getmidi(20);
+		plydaar[i].ply_team = getmidi(MIDI_DEFAULT_TIMEOUT);
 		if (plydaar[i].ply_team < 0)
 			return(-1);
 		Bconout(MIDI, plydaar[i].ply_team);
 	}
-	frndfy = getmidi(20);
+	frndfy = getmidi(MIDI_DEFAULT_TIMEOUT);
 	if (frndfy < 0)
 		return(-1);
 	Bconout(MIDI, frndfy);

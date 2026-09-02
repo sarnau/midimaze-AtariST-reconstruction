@@ -15,13 +15,7 @@
  * his drone.c.
  */
 
-
-
 #include "M1.H"
-
-#define MAZE_MAX_SIZE		64	/* 64x64 fields is the maximum maze size */
-#define MAZE_FIELD_SHIFT	7	/* pixel -> maze field shift */
-#define MAZE_FIELD_EMPTY	-1	/* empty field; also ends ply_plist/ply_slist */
 
 #define YES	1
 #define NO	0
