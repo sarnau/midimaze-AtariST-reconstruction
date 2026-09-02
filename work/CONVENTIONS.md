@@ -1,9 +1,15 @@
-# MIDI Maze decompilation conventions (Alcyon C, byte-exact)
+# Alcyon C codegen reference
+
+What a given 68000 instruction shape implies about the C that produced it, and
+the language rules the compiler enforces.  This is the reference to reach for
+when a function refuses to come out byte-exact -- most such failures are one of
+the idioms below written the wrong way round.
 
 GOAL: for each game function produce K&R C that compiles BYTE-IDENTICAL
 (relocations masked) to the original, using `./vfunc.sh <SRC.C> <hexoff>`.
 
 ## Workflow per function
+
 1. Disassemble the target range from the original.  (This was done with a
    throw-away `fdis.py` that annotated relocated longwords as `; T:0x…`/`D:`/`B:`
    for text/data/bss targets; it was removed once the source was complete —
@@ -13,6 +19,7 @@ GOAL: for each game function produce K&R C that compiles BYTE-IDENTICAL
 3. `./vfunc.sh <NAME>.C <hexoff>` compiles natively and diffs. Iterate to 0 diffs.
 
 ## Language rules (Alcyon C = pre-ANSI K&R!)
+
 - NO prototypes. `f(a, b) int a, b; { ... }`. Untyped functions return int.
 - `extern long bios(); extern long xbios(); extern long gemdos();` when used.
 - OSBIND macro equivalents are written as direct calls in this codebase:
@@ -21,6 +28,7 @@ GOAL: for each game function produce K&R C that compiles BYTE-IDENTICAL
 - Types: `int` = 16 bit, `long` = 32 bit, `char` = 8 bit signed.
 
 ## Codegen idioms (what asm shape implies what source)
+
 - Function frame: `link a6,#-N`. N = locals + 4-byte outgoing-arg slot (the slot
   holds the LAST argument of calls, written `move.x ...,(sp)`), rounded even.
   If all local offsets match but N is off by 2/4: add unused locals at the END
@@ -85,67 +93,18 @@ GOAL: for each game function produce K&R C that compiles BYTE-IDENTICAL
   long: tst.l.
 
 ## Data segment rules
+
 - String literals: all collected in ONE `.data` block at END of module, in usage
   order. Initialized globals emit at declaration position. Switch jump tables
   emit right after their function. This ordering identifies where declarations
   sit between functions in the original source.
 - Uninitialized globals become .comm (declaration order does not affect text
   bytes; bss addresses are masked). Use names like `v49eee` (bss hex addr) for
-  unknowns; known ones have semantic names (see src/GAME1.C).
-
-## Known globals (bss addr → name in GAME1.C)
-0x49de6 rez, 0x49dd6 handle, 0x20ac0 junk, 0x1f598 timeval, 0x1f59a end_time,
-0x49dda d8a_fd, 0x294ce d8a_buf[66742], 0x28a26 p28a26, 0x4dc80 p4dc80,
-0x49ef0 p49ef0, 0x49e76 v49e76[33], 0x49de8 p49de8 (char*), 0x4af60 p4af60,
-0x49eb8 scr_idx, 0x4dd08 scrptr[2] (long), 0x20ac6 scrbuf, 0x20230 plotbase
-(long), 0x49ddc v49ddc, 0x4dd0c = scrptr[1] abs-folded, 0x49e2a sndsave[14]
-(char), 0x49ee6 p49ee6 (int*), 0x49eea p49eea, 0x49ee2 v49ee2, 0x49dec v49dec,
-0x49dee v49dee, 0x20ac4 v20ac4, 0x4dcc2 v4dcc2.
-Data: 0x1c8b6 pal1[16], 0x1c8d6 tab1c8d6[16], 0x1c8f6 tab1c8f6[16],
-0x1c916 tab1c916[4], 0x1c91e dirtab[8][7], 0x1c98e sndtab1[98],
-0x1ca52 sndtab2[9], 0x1ca7c shape1[72] (char), 0x1cac4 shape2[24] (char).
-From the 0x19490..0x1a07c block (3-D span/line renderer + HUD):
-bss 0x1f85e v1f85e (span count), 0x1f860 v1f860[] = array of 12-byte structs
-{int e00 kind(1/2/3), e02, e04, e06, e08, e0a}; 0x204bc v204bc[16] (int),
-0x2926e v2926e[16] (int), 0x288de v288de (int), 0x49de2 p49de2 (int *, points
-at data 0x1ecb6), 0x4dd06 v4dd06.
-NOTE: 0x4dc80 p4dc80 is `char *` in GAME1.C (&d8a_buf[130]) but is subscripted
-as `int *` at 0x198ea — pick one type when the modules are merged.
-Data: 0x1ecb6 tab1ecb6 (int[]), 0x1efd6 v1efd6[] (int; [0] and [1] set to 2 in
-hi-res), 0x1f108 tab1f108[] (long, ~19 entries; [2] used), 0x1f154 tab1f154[]
-(long, >=15 entries; [14] used).
-
-## Known functions (text addr → name)
-0x4a readhz, 0x5a gettime, 0x7e waitmidi(t), 0xe2 main, 0x1ea dogame,
-0x3bc f03bc, 0x480 f0480, 0x516 f0516, 0x596 f0596(a,b,c), 0x6a6 f06a6,
-0x7ee f07ee, 0x86c f086c, 0x8f2 f08f2(n), 0x926 f0926, 0x99c f099c,
-0x5d4e f5d4e(n,&west,&east,&south,&north,mode,x,y) — probe free directions
-(mode 0 = at player pos, args x,y ignored/0; mode 1 = at cell x,y),
-0x1128e f1128e(n,c), 0x12b6a f12b6a(n,c) — route planners, c = 110 or 115,
-return 1 if a route was stored in v28a2c[n].route[]/cmd[], else 0.
-0x9fe f09fe, 0xa26 f0a26, 0xa78 f0a78, 0xaba f0aba, 0xba6 f0ba6,
-0x5d4e f5d4e(n,&fl,&fr,&fd,&fu,mode,x,y) maze probe, 0xe350 fe350(n,c),
-0xfc36 ffc36(n,c), 0x1128e f1128e(n,c), 0x12b6a f12b6a(n,c) route builders.
-Library (extern, do not decompile): 0x1b930 xbios, 0x1b940 bios, 0x1b950 gemdos,
-0x1b9ca appl_init, 0x1ba2c appl_exit, 0x1bb98 form_alert, 0x1bc38 graf_handle,
-0x1bc7a graf_mouse, 0x1be68 v_clrwk, 0x1be92 v_clsvwk, 0x1bebc v_opnvwk.
-Game asm (extern): 0x1b5f2 a1b5f2, 0x1b604 a1b604, 0x1b61c a1b61c,
-0x1b722 a1b722, 0x1c016 a1c016, 0x1c6c0 a1c6c0 (in text tail).
-More asm entries used by the 0x19490 block (hi-res / lo-res pairs):
-0x1b4ce a1b4ce / 0x1c2cc a1c2cc (blit, 6 args), 0x1b65e a1b65e / 0x1c4c8 a1c4c8
-(hline, 4 args), 0x1b688 a1b688 / 0x1c4f2 a1c4f2 (vline, 4 args),
-0x1b6ea a1b6ea / 0x1c51c a1c51c (5 args), 0x1b722 a1b722 / 0x1c554 a1c554.
-Done in this block: 0x19490 f19490(&x1,&y1,&x2,&y2) clip, 0x197ca f197ca(v,ang),
-0x1982e f1982e(v,ang), 0x19850 f19850(&a,&b,ang) rotate, 0x198ba f198ba,
-0x198ea f198ea HUD, 0x19af8 f19af8 (v1f85e=0), 0x19b06 f19b06(6 args) push span,
-0x19ba2 f19ba2 flush spans, 0x19de2 f19de2(&a,&b), 0x19e40 f19e40(x,y) vline,
-0x19ee2 f19ee2(x1,y1,x2,y2,col) mirrored line.
-Called but not yet decompiled: 0x19316 f19316(x1,y1,x2,y2,mode,&ox,&oy),
-0x193c4 f193c4(x1,y1,x2,y2,x3,y3), 0x1a3fc f1a3fc(5 args), 0x1a366 f1a366(p,n).
-Unknown game C functions: call them fXXXXX (hex addr, e.g. f14b6e) and declare
-nothing (implicit extern int).
+  unknowns; known ones have semantic names; the source carries the real
+  ones now.
 
 ## Struct-array addressing forms (learned from F5E5E/F6400, 0x28a2c player array)
+
 `struct plyr v28a2c[16]` (132 bytes/elem, bss 0x28a2c). Two codegen forms for
 `v28a2c[n].field`:
 - ADD-form `muls #132; add.l #_arr,d0; movea d0,a0; op a0@(off)` — used for ALL
@@ -167,6 +126,7 @@ address computation). `if (s[n].f++ > K)` = cmpi #K,mem; move sr,d0;
 recompute addr in a1; addq mem; move d0,ccr; ble.
 
 ## Idioms learned from the 0x19490..0x1a07c block
+
 - `link a6,#0` WITH calls: when a function has `register int` vars, the ONE EXTRA
   saved D register (see movem rule) doubles as the 4-byte outgoing-arg slot.
   So `movem.l d4-d7,-(sp)` + `move x,(sp)` = 3 register ints (d7,d6,d5) and the
@@ -194,6 +154,7 @@ recompute addr in a1; addq mem; move d0,ccr; ble.
   subq.l #N,(sp)`).
 
 ## Pointer/index addressing order (learned from F189D6/F18AEE/F18970)
+
 For `p[i]` with `char *p` and `int i` there are THREE distinct shapes; pick the
 source form that matches:
 - `moveaw i(fp),a1; addal 8(fp),a1; moveb (a1),..` — index FIRST, pointer added:
@@ -207,12 +168,14 @@ source form that matches:
 natural `& 128`, c168 makes the btst.
 
 ## if/else with a `break` (or other jump) as the then-clause
+
 c168 collapses `if (c) break; else S;` into a single `b<c> Lbreak` when the
 then-clause is a BARE jump statement. If the game shows the unoptimised
 `b<!c> Lelse; bra Lbreak; bra Lendif` sequence, the original had BRACES:
 `if (c) { break; } else if (...) {...}` (verified byte-exact in F191AC).
 
 ## switch compiled as a compare chain
+
 Few/sparse cases → no jump table: `move expr,d0; bra DISPATCH; <case bodies>;
 DISPATCH: cmp #k1,d0; beq C1; cmp #k2,d0; beq C2; ...; bra DEFAULT`. Count the
 trailing `bra END`s just before DISPATCH: one per `break` plus ONE for the end of
@@ -220,6 +183,7 @@ the switch body. Three of them with only 3 cases = the last case has `break;`
 AND there is an explicit `default: break;` (F1845E).
 
 ## Commutative binop operand order (c168 quirk)
+
 c168 ALWAYS canonicalises `a op b` (op commutative) so the REGISTER-class operand
 is loaded into d0 and the other becomes the ea. `x * u` and `u * x` (x = param,
 u = register var) both give `move u,d0; muls 8(fp),d0`. reg*reg and mem*mem keep
@@ -230,6 +194,7 @@ far, 10 bytes).
 `n = x1 * u;` (a `(long)` cast on either operand forces a call to `lmul`).
 
 ## Globals of the 0x18290..0x19490 block (wall subdivision + span occlusion)
+
 - `int grid[9][17][2]` at bss 0x1f5a8 (612 bytes, 68/row, 4/elem: [ ][ ][0]=x,
   [ ][ ][1]=y). Corners live at [0][0], [8][0], [0][16], [8][16]
   (0x1f5a8/0x1f7c8/0x1f5e8/0x1f808); f18b38 fills it by midpoint subdivision.
@@ -251,10 +216,12 @@ far, 10 bytes).
   107/108/114), 28, 30, 32, 34, 36, 72, 74, 76, 120 (=-1), 128.
 
 ## Naming
+
 Unknown globals: vXXXXX/pXXXXX by hex address. Known: semantic names. This keeps
 renaming trivial later; names never affect code bytes.
 
 ## MODULE BOUNDARY: where the C ends
+
 Game C region is 0x0004a .. 0x1b4ce ONLY.
 0x1b4ce..0x1b930 is a HAND-WRITTEN ASSEMBLER module (second one; the other is
 0x1c016..0x1c75a). Signs: `movem.l d2-d7` / use of d0-d3 as long-lived vars
@@ -266,6 +233,7 @@ Functions in it: 0x1b4ce, 0x1b634, 0x1b65e, 0x1b688, 0x1b6b2, 0x1b6ea (+ interna
 bsr targets 0x1b722, 0x1b768, 0x1b816, 0x1b8de).
 
 ## Pathfinder family (f5d4e probe + route builders)
+
 `f5d4e(n, &fl, &fr, &fd, &fu, mode, x, y)` probes the maze around a cell and
 sets four int flags: fl=west/x- free, fr=east/x+ free, fd=south/y+ free,
 fu=north/y- free (same order/meaning as globals v49f14, v4d87e, v49ec4, v4dc86
@@ -281,6 +249,7 @@ into route[][] and finally fill cmd[0..4] with direction codes
 `return(1)`; every failure path does `cmd[0] = 0; f72 = 0; return(0);`.
 
 ## Loop/break codegen (confirmed on FE350/FFC36)
+
 - `do { ... } while (v);` = body then `tst v; bne BODY` at the bottom, no
   leading bra. A `break` inside is a `bra` to the instruction after that test.
 - `if (cond) break;` where the then-part is ONLY the break collapses to a
@@ -297,6 +266,7 @@ into route[][] and finally fill cmd[0..4] with direction codes
   muls #132,d1; add.l #_arr,d1; movea d1,a1; move d0,a1@(60)`.
 
 ## Idioms learned from F8BE0 (22384-byte AI path-search)
+
 - `if (A && B && C) break;` where the body is a SINGLE unconditional jump
   (`break`/`continue`/`goto`) collapses: the last test inverts and branches
   straight to the target (`tst c; beq TARGET`) instead of `bne skip; bra TARGET`.

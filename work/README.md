@@ -59,11 +59,16 @@ produces `hd/MM.PRG`, byte-for-byte identical to the shipped `MIDIMAZE.PRG`
     runner.s          source of lib/AUTO/RUNNER.PRG (via mkprg.py)
 
 ## Documents
-    BUGS.md            defects in the ORIGINAL game, reproduced not fixed
+    BUGS.md              defects in the ORIGINAL game, reproduced not fixed
+    LAYOUT.md            how the binary's segments are ordered, how module
+                         boundaries were derived, and the two linker facts that
+                         decide byte-exactness
+    CONVENTIONS.md       Alcyon C codegen reference: what an instruction shape
+                         implies about the C that produced it
     COMPILER-PATCHES.md  every toolchain change and why (verified complete)
-    CONVENTIONS.md       asm-shape -> C-source decoder used to write the source
-    ASSEMBLY.md          module/data/bss reconstruction method and results
-    MAPPING.md           naming rules, the 7-char external limit, address map
+    REFERENCE-TREE.md    what the ANSI-C reconstruction may and may not be
+                         trusted for; the 7-char external-name limit
+    src/BSS.NOTES        how the .bss layout was made byte-exact
 
 ## Notes
 - The shipped PRG is NOT packed, and it is a CRACKED release: the RMP
