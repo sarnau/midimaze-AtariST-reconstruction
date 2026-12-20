@@ -44,6 +44,3 @@ The shipped executable is a cracked release: the RMP 1.00 fuzzy-bit floppy
 protection at `0x1c016` has its entry replaced by `st d0 / rts`. That is
 reproduced as it ships (see `work/src/COPYPROT.S`), along with several original
 bugs, because the goal is the exact binary rather than a corrected game.
-
-Private repository — it contains the original game and Atari Developer Kit
-files for reference only.
